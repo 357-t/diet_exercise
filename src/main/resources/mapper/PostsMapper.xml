@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xslx.diet_exercise.mapper.PostsMapper">
+
+    <resultMap id="BaseResultMap" type="com.xslx.diet_exercise.domain.Posts">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="userId" column="user_id" jdbcType="BIGINT"/>
+            <result property="title" column="title" jdbcType="VARCHAR"/>
+            <result property="content" column="content" jdbcType="VARCHAR"/>
+            <result property="category" column="category" jdbcType="OTHER"/>
+            <result property="images" column="images" jdbcType="OTHER"/>
+            <result property="likesCount" column="likes_count" jdbcType="INTEGER"/>
+            <result property="commentsCount" column="comments_count" jdbcType="INTEGER"/>
+            <result property="viewsCount" column="views_count" jdbcType="INTEGER"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+            <result property="status" column="status" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,user_id,title,
+        content,category,images,
+        likes_count,comments_count,views_count,
+        created_at,updated_at,status
+    </sql>
+</mapper>

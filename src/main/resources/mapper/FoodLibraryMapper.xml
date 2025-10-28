@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xslx.diet_exercise.mapper.FoodLibraryMapper">
+
+    <resultMap id="BaseResultMap" type="com.xslx.diet_exercise.domain.FoodLibrary">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="name" column="name" jdbcType="VARCHAR"/>
+            <result property="category" column="category" jdbcType="VARCHAR"/>
+            <result property="calories" column="calories" jdbcType="DECIMAL"/>
+            <result property="protein" column="protein" jdbcType="DECIMAL"/>
+            <result property="carbs" column="carbs" jdbcType="DECIMAL"/>
+            <result property="fat" column="fat" jdbcType="DECIMAL"/>
+            <result property="fiber" column="fiber" jdbcType="DECIMAL"/>
+            <result property="sugar" column="sugar" jdbcType="DECIMAL"/>
+            <result property="sodium" column="sodium" jdbcType="DECIMAL"/>
+            <result property="imageUrl" column="image_url" jdbcType="VARCHAR"/>
+            <result property="description" column="description" jdbcType="VARCHAR"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+            <result property="status" column="status" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,category,
+        calories,protein,carbs,
+        fat,fiber,sugar,
+        sodium,image_url,description,
+        created_at,updated_at,status
+    </sql>
+</mapper>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xslx.diet_exercise.mapper.UserGoalsMapper">
+
+    <resultMap id="BaseResultMap" type="com.xslx.diet_exercise.domain.UserGoals">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="userId" column="user_id" jdbcType="BIGINT"/>
+            <result property="title" column="title" jdbcType="VARCHAR"/>
+            <result property="goalTypeId" column="goal_type_id" jdbcType="BIGINT"/>
+            <result property="targetValue" column="target_value" jdbcType="DECIMAL"/>
+            <result property="currentValue" column="current_value" jdbcType="DECIMAL"/>
+            <result property="startDate" column="start_date" jdbcType="DATE"/>
+            <result property="deadline" column="deadline" jdbcType="DATE"/>
+            <result property="description" column="description" jdbcType="VARCHAR"/>
+            <result property="progress" column="progress" jdbcType="DECIMAL"/>
+            <result property="status" column="status" jdbcType="OTHER"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,user_id,title,
+        goal_type_id,target_value,current_value,
+        start_date,deadline,description,
+        progress,status,created_at,
+        updated_at
+    </sql>
+</mapper>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xslx.diet_exercise.mapper.ExerciseRecordsMapper">
+
+    <resultMap id="BaseResultMap" type="com.xslx.diet_exercise.domain.ExerciseRecords">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="userId" column="user_id" jdbcType="BIGINT"/>
+            <result property="exerciseName" column="exercise_name" jdbcType="VARCHAR"/>
+            <result property="exerciseTypeId" column="exercise_type_id" jdbcType="BIGINT"/>
+            <result property="caloriesBurned" column="calories_burned" jdbcType="DECIMAL"/>
+            <result property="duration" column="duration" jdbcType="INTEGER"/>
+            <result property="intensity" column="intensity" jdbcType="OTHER"/>
+            <result property="recordDate" column="record_date" jdbcType="DATE"/>
+            <result property="recordTime" column="record_time" jdbcType="TIME"/>
+            <result property="notes" column="notes" jdbcType="VARCHAR"/>
+            <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+            <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,user_id,exercise_name,
+        exercise_type_id,calories_burned,duration,
+        intensity,record_date,record_time,
+        notes,created_at,updated_at
+    </sql>
+</mapper>
