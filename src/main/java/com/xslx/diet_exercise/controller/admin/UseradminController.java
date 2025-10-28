@@ -16,7 +16,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/admin/users")
 @CrossOrigin(origins = "*")
-public class UserController {
+public class UseradminController {
 
     @Autowired
     private UsersService usersService;

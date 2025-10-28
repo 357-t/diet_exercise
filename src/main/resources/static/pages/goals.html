@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>目标管理 - 食律随行</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --danger-color: #f44336;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark-color);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            padding: 2rem;
+        }
+
+        /* 页面标题和描述 */
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.active-goals { background: var(--primary-color); }
+        .stat-icon.completed { background: var(--secondary-color); }
+        .stat-icon.in-progress { background: var(--accent-color); }
+        .stat-icon.overdue { background: var(--danger-color); }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 记录表单 */
+        .record-form {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #3d8b40;
+            transform: translateY(-2px);
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background: #1976d2;
+        }
+
+        /* 记录列表 */
+        .records-section {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--light-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .record-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .record-item {
+            padding: 1.5rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-info {
+            flex: 1;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .record-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .goal-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .record-details {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--dark-color);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            color: var(--primary-color);
+        }
+
+        /* 用户下拉菜单 */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-name {
+            cursor: pointer;
+            color: var(--primary-color);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            min-width: 140px;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* 显示下拉菜单时 */
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+
+        /* 进度条 */
+        .progress-container {
+            margin: 1.5rem 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        /* 目标卡片 */
+        .goal-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .goal-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .goal-card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .goal-card-type {
+            background: var(--light-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .goal-card-body {
+            margin-bottom: 1rem;
+        }
+
+        .goal-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .goal-deadline {
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        /* 目标状态 */
+        .goal-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .status-indicator.active {
+            background: var(--primary-color);
+        }
+
+        .status-indicator.completed {
+            background: var(--secondary-color);
+        }
+
+        .status-indicator.overdue {
+            background: var(--danger-color);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .record-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .record-actions {
+                align-self: flex-end;
+            }
+
+            .goal-card-footer {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-options {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* 消息提示 */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* 加载指示器 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fas fa-heartbeat"></i>
+                食律随行
+            </div>
+            <div class="nav-menu">
+                <a href="../index.html" class="nav-link">首页</a>
+                <a href="food.html" class="nav-link">食物与食谱</a>
+                <a href="diet.html" class="nav-link">饮食记录</a>
+                <a href="exercise.html" class="nav-link">运动记录</a>
+                <a href="weight.html" class="nav-link">体重记录</a>
+                <a href="goals.html" class="nav-link active">目标管理</a>
+                <a href="community.html" class="nav-link">社区</a>
+                
+                <!-- 用户菜单下拉 -->
+                <div class="user-dropdown">
+                    <span id="userDisplayName" class="user-name dropdown-toggle">用户</span>
+                    <div class="dropdown-menu" id="userDropdownMenu">
+                        <a href="profile.html" class="dropdown-item">个人中心</a>
+                        <a href="#" class="dropdown-item" id="logoutBtn">退出</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主要内容 -->
+        <div class="main-content">
+            <!-- 页面标题 -->
+            <div class="page-header">
+                <div>
+                    <h1><i class="fas fa-bullseye"></i> 目标管理</h1>
+                    <p>设定并追踪您的健康目标，实现更好的自我</p>
+                </div>
+                <div class="actions">
+                    <button class="btn" id="addGoalBtn">
+                        <i class="fas fa-plus"></i> 添加新目标
+                    </button>
+                </div>
+            </div>
+
+            <!-- 数据概览 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon active-goals">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="activeGoals">0</h3>
+                        <p>活跃目标</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon completed">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="completedGoals">0</h3>
+                        <p>已完成目标</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon in-progress">
+                        <i class="fas fa-spinner"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="inProgressGoals">0</h3>
+                        <p>进行中目标</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon overdue">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="overdueGoals">0</h3>
+                        <p>逾期目标</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 目标设定表单 -->
+            <div class="record-form" id="goalForm" style="display: none;">
+                <h2 class="form-title"><i class="fas fa-plus-circle"></i> 设定新目标</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="goalTitle">目标名称</label>
+                        <input type="text" id="goalTitle" class="form-control" placeholder="输入目标名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="goalType">目标类型</label>
+                        <select id="goalType" class="form-control">
+                            <option value="">请选择目标类型</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="targetValue">目标值</label>
+                        <input type="number" id="targetValue" class="form-control" placeholder="输入目标值">
+                    </div>
+                    <div class="form-group">
+                        <label for="currentValue">当前值</label>
+                        <input type="number" id="currentValue" class="form-control" placeholder="输入当前值">
+                    </div>
+                    <div class="form-group">
+                        <label for="startDate">开始日期</label>
+                        <input type="date" id="startDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="deadline">截止日期</label>
+                        <input type="date" id="deadline" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="goalDescription">目标描述</label>
+                        <textarea id="goalDescription" class="form-control" placeholder="输入目标描述" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions" style="display: flex; gap: 1rem;">
+                    <button class="btn btn-block" id="saveGoalBtn">
+                        <span id="saveBtnText">保存目标</span>
+                        <span id="saveBtnLoading" class="loading" style="display: none;"></span>
+                    </button>
+                    <button class="btn btn-secondary btn-block" id="cancelGoalBtn">取消</button>
+                </div>
+            </div>
+
+            <!-- 活跃目标 -->
+            <div class="records-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-fire"></i> 活跃目标</h2>
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-filter="all">全部</button>
+                        <button class="filter-btn" data-filter="weight">体重</button>
+                        <button class="filter-btn" data-filter="exercise">运动</button>
+                        <button class="filter-btn" data-filter="diet">饮食</button>
+                    </div>
+                </div>
+                
+                <div id="activeGoalsList" class="record-list">
+                    <!-- 动态生成活跃目标 -->
+                </div>
+            </div>
+
+            <!-- 目标进度概览 -->
+            <div class="records-section">
+                <h2 class="form-title"><i class="fas fa-chart-line"></i> 目标进度概览</h2>
+                
+                <div id="progressOverview">
+                    <!-- 动态生成进度概览 -->
+                </div>
+            </div>
+
+            <!-- 已完成目标 -->
+            <div class="records-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-check-circle"></i> 已完成目标</h2>
+                </div>
+                
+                <div id="completedGoalsList" class="record-list">
+                    <!-- 动态生成已完成目标 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API基础URL - 根据您的实际后端地址修改
+        const API_BASE_URL = 'http://localhost:8080/api';
+        
+        // 全局变量
+        let currentUser = null;
+        let isLoggedIn = false;
+        
+        // 页面加载时执行
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('目标管理页面已加载');
+            
+            // 检查用户登录状态
+            checkLoginStatus();
+            
+            // 初始化用户下拉菜单
+            initUserDropdown();
+            
+            // 绑定所有按钮的点击事件
+            bindButtons();
+            
+            // 加载目标类型
+            loadGoalTypes();
+            
+            // 加载用户目标
+            loadUserGoals();
+        });
+
+        // API请求工具函数
+        // 获取请求头
+        function getHeaders() {
+            const token = localStorage.getItem('token');
+            const headers = {
+                'Content-Type': 'application/json',
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            return headers;
+        }
+
+        // 处理API响应
+        async function handleResponse(response) {
+            if (!response.ok) {
+                const error = await response.text();
+                throw new Error(error || '网络请求失败');
+            }
+            return response.json();
+        }
+
+        // 通用GET请求
+        async function apiGet(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'GET',
+                    headers: getHeaders(),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('GET请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 通用POST请求
+        async function apiPost(endpoint, data) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify(data),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('POST请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 通用PUT请求
+        async function apiPut(endpoint, data) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'PUT',
+                    headers: getHeaders(),
+                    body: JSON.stringify(data),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('PUT请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 通用DELETE请求
+        async function apiDelete(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'DELETE',
+                    headers: getHeaders(),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('DELETE请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 目标管理相关的API调用
+        const goalsAPI = {
+            // 获取目标类型
+            getGoalTypes: () => apiGet('/goal-types'),
+            
+            // 添加目标
+            addGoal: (goalData) => apiPost('/user-goals', goalData),
+            
+            // 更新目标
+            updateGoal: (goalData) => apiPut('/user-goals', goalData),
+            
+            // 删除目标
+            deleteGoal: (id) => apiDelete(`/user-goals/${id}`),
+            
+            // 获取用户目标
+            getUserGoals: (userId) => apiGet(`/user-goals/user/${userId}`),
+            
+            // 获取目标统计
+            getGoalStats: (userId) => apiGet(`/user-goals/stats/${userId}`),
+            
+            // 更新目标进度
+            updateProgress: (id, currentValue) => 
+                apiPut(`/user-goals/${id}/progress?currentValue=${currentValue}`),
+            
+            // 标记目标为已完成
+            completeGoal: (id) => apiPut(`/user-goals/${id}/complete`)
+        };
+
+        // 检查用户登录状态
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            const loginStatus = localStorage.getItem('isLoggedIn');
+            
+            if (loginStatus === 'true' && savedUser) {
+                currentUser = JSON.parse(savedUser);
+                isLoggedIn = true;
+                updateUIForLoggedInUser();
+            } else {
+                updateUIForGuest();
+            }
+        }
+
+        // 更新界面为已登录用户
+        function updateUIForLoggedInUser() {
+            const username = localStorage.getItem('username') || (currentUser ? currentUser.username : '用户');
+            
+            // 更新用户显示名称
+            const userDisplayName = document.getElementById('userDisplayName');
+            if (userDisplayName) {
+                userDisplayName.textContent = username;
+            }
+            
+            console.log('用户已登录:', username);
+        }
+
+        // 更新界面为访客
+        function updateUIForGuest() {
+            // 设置用户显示为访客
+            const userDisplayName = document.getElementById('userDisplayName');
+            if (userDisplayName) {
+                userDisplayName.textContent = '访客模式';
+            }
+            
+            console.log('用户处于访客模式');
+        }
+
+        // 初始化用户下拉菜单
+        function initUserDropdown() {
+            const userDisplayName = document.getElementById('userDisplayName');
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+
+            if (userDisplayName && dropdownMenu) {
+                userDisplayName.addEventListener('click', (e) => {
+                    e.stopPropagation(); // 阻止事件冒泡
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                // 点击其他地方关闭菜单
+                document.addEventListener('click', () => {
+                    dropdownMenu.classList.remove('show');
+                });
+            }
+        }
+
+        // 绑定所有按钮的点击事件
+        function bindButtons() {
+            // 绑定退出按钮
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+            
+            // 绑定添加目标按钮
+            const addGoalBtn = document.getElementById('addGoalBtn');
+            if (addGoalBtn) {
+                addGoalBtn.addEventListener('click', toggleGoalForm);
+            }
+            
+            // 绑定保存目标按钮
+            const saveGoalBtn = document.getElementById('saveGoalBtn');
+            if (saveGoalBtn) {
+                saveGoalBtn.addEventListener('click', addGoal);
+            }
+            
+            // 绑定取消按钮
+            const cancelGoalBtn = document.getElementById('cancelGoalBtn');
+            if (cancelGoalBtn) {
+                cancelGoalBtn.addEventListener('click', function() {
+                    toggleGoalForm();
+                    resetGoalForm();
+                });
+            }
+            
+            // 绑定筛选按钮
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 移除所有按钮的active类
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    // 给当前按钮添加active类
+                    this.classList.add('active');
+                    
+                    // 筛选记录
+                    const filter = this.getAttribute('data-filter');
+                    filterGoals(filter);
+                });
+            });
+        }
+
+        // 加载目标类型
+        async function loadGoalTypes() {
+            try {
+                const response = await goalsAPI.getGoalTypes();
+                if (response.code === 200) {
+                    const goalTypeSelect = document.getElementById('goalType');
+                    goalTypeSelect.innerHTML = '<option value="">请选择目标类型</option>';
+                    
+                    response.data.forEach(type => {
+                        const option = document.createElement('option');
+                        option.value = type.id;
+                        option.textContent = `${type.name} (${type.unit})`;
+                        goalTypeSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('加载目标类型失败:', error);
+            }
+        }
+
+        // 加载用户目标
+        async function loadUserGoals() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    console.log('用户未登录，无法加载目标');
+                    showAlert('请先登录以查看和管理目标', 'error');
+                    return;
+                }
+
+                showAlert('正在加载目标数据...', 'success');
+                
+                // 加载目标统计
+                const statsResponse = await goalsAPI.getGoalStats(currentUser.id);
+                if (statsResponse.code === 200) {
+                    updateStatsDisplay(statsResponse.data);
+                }
+                
+                // 加载用户目标
+                const goalsResponse = await goalsAPI.getUserGoals(currentUser.id);
+                if (goalsResponse.code === 200) {
+                    renderUserGoals(goalsResponse.data);
+                } else {
+                    throw new Error(goalsResponse.msg || '获取数据失败');
+                }
+            } catch (error) {
+                console.error('加载用户目标失败:', error);
+                showAlert('加载目标失败: ' + error.message, 'error');
+            }
+        }
+
+        // 更新统计显示
+        function updateStatsDisplay(stats) {
+            document.getElementById('activeGoals').textContent = stats.active || 0;
+            document.getElementById('completedGoals').textContent = stats.completed || 0;
+            document.getElementById('inProgressGoals').textContent = stats.active || 0; // 进行中就是活跃目标
+            document.getElementById('overdueGoals').textContent = stats.overdue || 0;
+        }
+
+        // 渲染用户目标
+        function renderUserGoals(goals) {
+            if (!Array.isArray(goals)) {
+                console.error('renderUserGoals: goals 不是数组', goals);
+                goals = [];
+            }
+            
+            // 分离活跃目标和已完成目标
+            const activeGoals = goals.filter(goal => goal.status !== '已完成');
+            const completedGoals = goals.filter(goal => goal.status === '已完成');
+            
+            renderActiveGoals(activeGoals);
+            renderCompletedGoals(completedGoals);
+            renderProgressOverview(activeGoals);
+        }
+
+        // 渲染活跃目标
+        function renderActiveGoals(goals) {
+            const activeGoalsList = document.getElementById('activeGoalsList');
+            if (!activeGoalsList) return;
+            
+            if (goals.length === 0) {
+                activeGoalsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-bullseye"></i>
+                        <h3>暂无活跃目标</h3>
+                        <p>点击上方按钮添加您的第一个目标</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            activeGoalsList.innerHTML = goals.map(goal => `
+                <div class="record-item" data-goal-type="${goal.goalTypeId}">
+                    <div class="record-info">
+                        <div class="record-header">
+                            <h3>${goal.title}</h3>
+                            <span class="goal-badge">${goal.progress || 0}%</span>
+                        </div>
+                        <div class="record-details">
+                            <span>目标: ${goal.targetValue} ${getUnitByTypeId(goal.goalTypeId)}</span>
+                            <span>当前: ${goal.currentValue || 0} ${getUnitByTypeId(goal.goalTypeId)}</span>
+                            <span>截止: ${formatDate(goal.deadline)}</span>
+                            <span>${goal.description || '暂无描述'}</span>
+                        </div>
+                        <div class="progress-container" style="margin-top: 0.5rem;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${goal.progress || 0}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="record-actions">
+                        <button class="btn-icon edit-goal" data-id="${goal.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-icon complete-goal" data-id="${goal.id}">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="btn-icon delete-goal" data-id="${goal.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 绑定编辑、完成和删除事件
+            document.querySelectorAll('.edit-goal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const goalId = this.getAttribute('data-id');
+                    editGoal(goalId);
+                });
+            });
+            
+            document.querySelectorAll('.complete-goal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const goalId = this.getAttribute('data-id');
+                    completeGoal(goalId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-goal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const goalId = this.getAttribute('data-id');
+                    deleteGoal(goalId);
+                });
+            });
+        }
+
+        // 渲染已完成目标
+        function renderCompletedGoals(goals) {
+            const completedGoalsList = document.getElementById('completedGoalsList');
+            if (!completedGoalsList) return;
+            
+            if (goals.length === 0) {
+                completedGoalsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>暂无已完成目标</h3>
+                        <p>完成的目标将显示在这里</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            completedGoalsList.innerHTML = goals.map(goal => `
+                <div class="record-item">
+                    <div class="record-info">
+                        <div class="record-header">
+                            <h3>${goal.title}</h3>
+                            <span class="goal-badge" style="background: var(--secondary-color);">已完成</span>
+                        </div>
+                        <div class="record-details">
+                            <span>目标: ${goal.targetValue} ${getUnitByTypeId(goal.goalTypeId)}</span>
+                            <span>完成日期: ${formatDate(goal.updatedAt)}</span>
+                            <span>${goal.description || '暂无描述'}</span>
+                        </div>
+                    </div>
+                    <div class="record-actions">
+                        <button class="btn-icon delete-goal" data-id="${goal.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            // 绑定删除事件
+            document.querySelectorAll('.delete-goal').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const goalId = this.getAttribute('data-id');
+                    deleteGoal(goalId);
+                });
+            });
+        }
+
+        // 渲染进度概览
+        function renderProgressOverview(goals) {
+            const progressOverview = document.getElementById('progressOverview');
+            if (!progressOverview) return;
+            
+            if (goals.length === 0) {
+                progressOverview.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>暂无活跃目标</h3>
+                        <p>添加目标后，进度概览将显示在这里</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            progressOverview.innerHTML = goals.map(goal => `
+                <div class="goal-card">
+                    <div class="goal-card-header">
+                        <div class="goal-card-title">${goal.title}</div>
+                        <div class="goal-card-type">${getTypeNameById(goal.goalTypeId)}</div>
+                    </div>
+                    <div class="goal-card-body">
+                        <div class="progress-container">
+                            <div class="progress-label">
+                                <span>目标: ${goal.targetValue} ${getUnitByTypeId(goal.goalTypeId)}</span>
+                                <span>${goal.progress || 0}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${goal.progress || 0}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="goal-card-footer">
+                        <div class="goal-deadline">截止日期: ${formatDate(goal.deadline)}</div>
+                        <div class="goal-status">
+                            <span class="status-indicator ${goal.status === '已完成' ? 'completed' : 'active'}"></span>
+                            <span>${goal.status || '进行中'}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 切换目标表单显示/隐藏
+        function toggleGoalForm() {
+            const goalForm = document.getElementById('goalForm');
+            if (goalForm) {
+                if (goalForm.style.display === 'none') {
+                    goalForm.style.display = 'block';
+                } else {
+                    goalForm.style.display = 'none';
+                }
+            }
+        }
+
+        // 重置目标表单
+        function resetGoalForm() {
+            document.getElementById('goalTitle').value = '';
+            document.getElementById('goalType').value = '';
+            document.getElementById('targetValue').value = '';
+            document.getElementById('currentValue').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('deadline').value = '';
+            document.getElementById('goalDescription').value = '';
+        }
+
+        // 添加目标
+        async function addGoal() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || !currentUser.id) {
+                showAlert('请先登录后再添加目标', 'error');
+                return;
+            }
+
+            const goalTitle = document.getElementById('goalTitle').value;
+            const goalType = document.getElementById('goalType').value;
+            const targetValue = document.getElementById('targetValue').value;
+            const currentValue = document.getElementById('currentValue').value;
+            const startDate = document.getElementById('startDate').value;
+            const deadline = document.getElementById('deadline').value;
+            const goalDescription = document.getElementById('goalDescription').value;
+            
+            if (!goalTitle || !goalType || !targetValue || !deadline) {
+                showAlert('请填写完整的目标信息！', 'error');
+                return;
+            }
+            
+            try {
+                // 构建请求数据
+                const goalData = {
+                    userId: currentUser.id,
+                    title: goalTitle,
+                    goalTypeId: parseInt(goalType),
+                    targetValue: parseFloat(targetValue),
+                    currentValue: currentValue ? parseFloat(currentValue) : 0,
+                    startDate: startDate || new Date().toISOString().split('T')[0],
+                    deadline: deadline,
+                    description: goalDescription || '',
+                    status: '进行中'
+                };
+                
+                console.log('发送的目标数据:', goalData);
+                
+                // 显示加载状态
+                const saveBtn = document.getElementById('saveGoalBtn');
+                const saveBtnText = document.getElementById('saveBtnText');
+                const saveBtnLoading = document.getElementById('saveBtnLoading');
+                
+                saveBtn.disabled = true;
+                saveBtnText.textContent = '保存中...';
+                saveBtnLoading.style.display = 'inline-block';
+                
+                showAlert('正在保存目标...', 'success');
+                
+                // 调用API添加目标
+                const response = await goalsAPI.addGoal(goalData);
+                
+                if (response.code === 200) {
+                    showAlert('目标已添加！', 'success');
+                    
+                    // 隐藏表单并重置
+                    toggleGoalForm();
+                    resetGoalForm();
+                    
+                    // 重新加载目标列表
+                    await loadUserGoals();
+                } else {
+                    throw new Error(response.msg || '添加失败');
+                }
+            } catch (error) {
+                console.error('添加目标失败:', error);
+                showAlert(`添加失败: ${error.message}`, 'error');
+            } finally {
+                // 恢复按钮状态
+                const saveBtn = document.getElementById('saveGoalBtn');
+                const saveBtnText = document.getElementById('saveBtnText');
+                const saveBtnLoading = document.getElementById('saveBtnLoading');
+                
+                saveBtn.disabled = false;
+                saveBtnText.textContent = '保存目标';
+                saveBtnLoading.style.display = 'none';
+            }
+        }
+
+        // 编辑目标
+        async function editGoal(goalId) {
+            // 这里可以实现编辑功能
+            // 首先获取目标详情，然后填充表单，最后调用更新API
+            showAlert('编辑功能正在开发中，敬请期待！', 'success');
+        }
+
+        // 完成目标
+        async function completeGoal(goalId) {
+            if (!confirm('确定要将此目标标记为已完成吗？')) {
+                return;
+            }
+            
+            try {
+                showAlert('正在标记目标为已完成...', 'success');
+                
+                const response = await goalsAPI.completeGoal(goalId);
+                
+                if (response.code === 200) {
+                    showAlert('目标已标记为已完成！', 'success');
+                    
+                    // 重新加载目标列表
+                    await loadUserGoals();
+                } else {
+                    throw new Error(response.msg || '标记失败');
+                }
+            } catch (error) {
+                console.error('标记目标完成失败:', error);
+                showAlert(`标记失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 删除目标
+        async function deleteGoal(goalId) {
+            if (!confirm('确定要删除这个目标吗？')) {
+                return;
+            }
+            
+            try {
+                showAlert('正在删除目标...', 'success');
+                
+                const response = await goalsAPI.deleteGoal(goalId);
+                
+                if (response.code === 200) {
+                    showAlert('目标已删除！', 'success');
+                    
+                    // 重新加载目标列表
+                    await loadUserGoals();
+                } else {
+                    throw new Error(response.msg || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除目标失败:', error);
+                showAlert(`删除失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 筛选目标
+        function filterGoals(filter) {
+            const allGoals = document.querySelectorAll('.record-item[data-goal-type]');
+            
+            allGoals.forEach(goal => {
+                if (filter === 'all' || goal.getAttribute('data-goal-type') === filter) {
+                    goal.style.display = 'flex';
+                } else {
+                    goal.style.display = 'none';
+                }
+            });
+        }
+
+        // 工具函数：根据类型ID获取单位
+        function getUnitByTypeId(typeId) {
+            // 这里应该根据后端返回的目标类型数据获取单位
+            // 暂时使用硬编码
+            const typeMap = {
+                1: 'kg',
+                2: '次/周',
+                3: 'kcal/天',
+                4: '无',
+                5: '无'
+            };
+            return typeMap[typeId] || '无';
+        }
+
+        // 工具函数：根据类型ID获取类型名称
+        function getTypeNameById(typeId) {
+            // 这里应该根据后端返回的目标类型数据获取名称
+            // 暂时使用硬编码
+            const typeMap = {
+                1: '体重',
+                2: '运动',
+                3: '饮食',
+                4: '健康',
+                5: '其他'
+            };
+            return typeMap[typeId] || '其他';
+        }
+
+        // 工具函数：格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '--';
+            const date = new Date(dateString);
+            return date.toISOString().split('T')[0];
+        }
+
+        // 退出登录
+        function logout() {
+            // 清除用户信息
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('loginTime');
+            localStorage.removeItem('username');
+            localStorage.removeItem('token');
+            
+            currentUser = null;
+            isLoggedIn = false;
+            
+            // 更新界面
+            updateUIForGuest();
+            
+            showAlert('已成功退出登录！', 'success');
+            
+            // 重新加载页面以更新状态
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        }
+
+        // 工具函数：显示提示消息
+        function showAlert(message, type = 'success') {
+            // 创建提示元素
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            // 设置样式
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem;
+                border-radius: 12px;
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+                max-width: 300px;
+            `;
+            
+            // 添加到页面
+            document.body.appendChild(alertDiv);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // 添加动画样式
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

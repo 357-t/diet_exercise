@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运动记录 - 食律随行</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --danger-color: #f44336;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark-color);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 用户认证区域 */
+        .auth-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            padding: 2rem;
+        }
+
+        /* 页面标题和描述 */
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.calories-burned { background: var(--danger-color); }
+        .stat-icon.duration { background: var(--primary-color); }
+        .stat-icon.activities { background: var(--secondary-color); }
+        .stat-icon.streak { background: var(--accent-color); }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 记录表单 */
+        .record-form {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #3d8b40;
+            transform: translateY(-2px);
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        /* 记录列表 */
+        .records-section {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--light-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .record-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .record-item {
+            padding: 1.5rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-info {
+            flex: 1;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .record-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .calorie-badge {
+            background: var(--danger-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .record-details {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--dark-color);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            color: var(--primary-color);
+        }
+
+        /* 用户下拉菜单 */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-name {
+            cursor: pointer;
+            color: var(--primary-color);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            min-width: 140px;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* 显示下拉菜单时 */
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .record-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .record-actions {
+                align-self: flex-end;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-options {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* 消息提示 */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* 加载指示器 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fas fa-heartbeat"></i>
+                食律随行
+            </div>
+            <div class="nav-menu">
+                <a href="../index.html" class="nav-link">首页</a>
+                <a href="food.html" class="nav-link">食物与食谱</a>
+                <a href="diet.html" class="nav-link">饮食记录</a>
+                <a href="exercise.html" class="nav-link active">运动记录</a>
+                <a href="weight.html" class="nav-link">体重记录</a>
+                <a href="goals.html" class="nav-link">目标管理</a>
+                <a href="community.html" class="nav-link">社区</a>
+                
+                <!-- 用户菜单下拉 -->
+                <div class="auth-section">
+                    <div class="user-dropdown">
+                        <span id="userDisplayName" class="user-name dropdown-toggle">用户</span>
+                        <div class="dropdown-menu" id="userDropdownMenu">
+                            <a href="profile.html" class="dropdown-item">个人中心</a>
+                            <a href="#" class="dropdown-item" id="logoutBtn">退出</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主要内容 -->
+        <div class="main-content">
+            <!-- 页面标题 -->
+            <div class="page-header">
+                <div>
+                    <h1><i class="fas fa-running"></i> 运动记录</h1>
+                    <p>记录您的运动活动，追踪热量消耗和运动时长</p>
+                </div>
+                <div class="date-selector">
+                    <input type="date" id="datePicker" class="form-control">
+                </div>
+            </div>
+
+            <!-- 数据概览 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon calories-burned">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalCalories">0</h3>
+                        <p>消耗热量(kcal)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon duration">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalDuration">0</h3>
+                        <p>运动时长(分钟)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon activities">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalActivities">0</h3>
+                        <p>运动项目</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon streak">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="currentStreak">0</h3>
+                        <p>连续运动(天)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 记录表单 -->
+            <div class="record-form">
+                <h2 class="form-title"><i class="fas fa-plus-circle"></i> 添加运动记录</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="exerciseName">运动名称</label>
+                        <input type="text" id="exerciseName" class="form-control" placeholder="输入运动名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="exerciseTypeId">运动类型</label>
+                        <select id="exerciseTypeId" class="form-control">
+                            <option value="">选择运动类型</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="caloriesBurned">消耗热量 (kcal)</label>
+                        <input type="number" id="caloriesBurned" class="form-control" placeholder="输入消耗热量">
+                    </div>
+                    <div class="form-group">
+                        <label for="duration">时长 (分钟)</label>
+                        <input type="number" id="duration" class="form-control" placeholder="输入运动时长">
+                    </div>
+                    <div class="form-group">
+                        <label for="intensity">运动强度</label>
+                        <select id="intensity" class="form-control">
+                            <option value="低强度">低强度</option>
+                            <option value="中等强度">中等强度</option>
+                            <option value="高强度">高强度</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="recordDate">日期</label>
+                        <input type="date" id="recordDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="recordTime">时间</label>
+                        <input type="time" id="recordTime" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">备注</label>
+                        <input type="text" id="notes" class="form-control" placeholder="可输入运动感受或其他备注">
+                    </div>
+                </div>
+                <button class="btn btn-block" id="addExerciseBtn">
+                    <span id="addBtnText">添加记录</span>
+                    <span id="addBtnLoading" class="loading" style="display: none;"></span>
+                </button>
+            </div>
+
+            <!-- 记录列表 -->
+            <div class="records-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-history"></i> 运动记录</h2>
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-filter="all">全部</button>
+                        <button class="filter-btn" data-filter="有氧运动">有氧运动</button>
+                        <button class="filter-btn" data-filter="力量训练">力量训练</button>
+                        <button class="filter-btn" data-filter="柔韧性训练">柔韧性训练</button>
+                        <button class="filter-btn" data-filter="其他">其他</button>
+                    </div>
+                </div>
+                
+                <div id="exerciseRecordsList" class="record-list">
+                    <!-- 动态生成记录 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API基础URL
+        const API_BASE_URL = 'http://localhost:8080/api';
+        
+        // 全局变量
+        let currentUser = null;
+        let isLoggedIn = false;
+        let exerciseTypes = [];
+        
+        // 页面加载时执行
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('运动记录页面已加载');
+            
+            // 检查用户登录状态
+            checkLoginStatus();
+            
+            // 初始化用户下拉菜单
+            initUserDropdown();
+            
+            // 绑定所有按钮的点击事件
+            bindButtons();
+            
+            // 设置日期选择器为今天
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('recordDate').value = today;
+            document.getElementById('datePicker').value = today;
+            
+            // 加载运动类型和用户运动记录
+            loadExerciseTypes();
+            loadUserExerciseRecords();
+        });
+
+        // API请求工具函数
+        function getHeaders() {
+            const token = localStorage.getItem('token');
+            const headers = {
+                'Content-Type': 'application/json',
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            return headers;
+        }
+
+        async function handleResponse(response) {
+            if (!response.ok) {
+                const error = await response.text();
+                throw new Error(error || '网络请求失败');
+            }
+            return response.json();
+        }
+
+        // 运动记录API
+        const exerciseAPI = {
+            // 添加运动记录
+            addRecord: (recordData) => fetch(`${API_BASE_URL}/exercise-records`, {
+                method: 'POST',
+                headers: getHeaders(),
+                body: JSON.stringify(recordData)
+            }).then(handleResponse),
+            
+            // 获取用户运动记录
+            getUserRecords: (userId) => fetch(`${API_BASE_URL}/exercise-records/user/${userId}`, {
+                method: 'GET',
+                headers: getHeaders()
+            }).then(handleResponse),
+            
+            // 更新运动记录
+            updateRecord: (id, recordData) => fetch(`${API_BASE_URL}/exercise-records`, {
+                method: 'PUT',
+                headers: getHeaders(),
+                body: JSON.stringify(recordData)
+            }).then(handleResponse),
+            
+            // 删除运动记录
+            deleteRecord: (id) => fetch(`${API_BASE_URL}/exercise-records/${id}`, {
+                method: 'DELETE',
+                headers: getHeaders()
+            }).then(handleResponse)
+        };
+
+        // 运动类型API
+        const exerciseTypesAPI = {
+            // 获取所有运动类型
+            getAllTypes: () => fetch(`${API_BASE_URL}/exercise-types`, {
+                method: 'GET',
+                headers: getHeaders()
+            }).then(handleResponse),
+            
+            // 根据分类获取运动类型
+            getByCategory: (category) => fetch(`${API_BASE_URL}/exercise-types/category/${category}`, {
+                method: 'GET',
+                headers: getHeaders()
+            }).then(handleResponse)
+        };
+
+        // 检查用户登录状态
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            const loginStatus = localStorage.getItem('isLoggedIn');
+            
+            if (loginStatus === 'true' && savedUser) {
+                currentUser = JSON.parse(savedUser);
+                isLoggedIn = true;
+                updateUIForLoggedInUser();
+            } else {
+                updateUIForGuest();
+            }
+        }
+
+        // 更新界面为已登录用户
+        function updateUIForLoggedInUser() {
+            const username = localStorage.getItem('username') || (currentUser ? currentUser.username : '用户');
+            
+            const userDisplayName = document.getElementById('userDisplayName');
+            if (userDisplayName) {
+                userDisplayName.textContent = username;
+            }
+            
+            console.log('用户已登录:', username);
+        }
+
+        // 更新界面为访客
+        function updateUIForGuest() {
+            const userDisplayName = document.getElementById('userDisplayName');
+            if (userDisplayName) {
+                userDisplayName.textContent = '访客模式';
+            }
+            
+            console.log('用户处于访客模式');
+        }
+
+        // 初始化用户下拉菜单
+        function initUserDropdown() {
+            const userDisplayName = document.getElementById('userDisplayName');
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+
+            if (userDisplayName && dropdownMenu) {
+                userDisplayName.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                document.addEventListener('click', () => {
+                    dropdownMenu.classList.remove('show');
+                });
+            }
+        }
+
+        // 绑定所有按钮的点击事件
+        function bindButtons() {
+            // 绑定退出按钮
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+            
+            // 绑定添加运动按钮
+            const addExerciseBtn = document.getElementById('addExerciseBtn');
+            if (addExerciseBtn) {
+                addExerciseBtn.addEventListener('click', addExerciseRecord);
+            }
+            
+            // 绑定筛选按钮
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filter = this.getAttribute('data-filter');
+                    filterRecords(filter);
+                });
+            });
+            
+            // 绑定日期选择器
+            const datePicker = document.getElementById('datePicker');
+            if (datePicker) {
+                datePicker.addEventListener('change', function() {
+                    loadRecordsByDate(this.value);
+                });
+            }
+        }
+
+                // 加载运动类型
+        async function loadExerciseTypes() {
+            try {
+                const response = await exerciseTypesAPI.getAllTypes();
+                
+                if (response.code === 200) {
+                    exerciseTypes = response.data || [];
+                    populateExerciseTypesDropdown();
+                } else {
+                    throw new Error(response.msg || '获取运动类型失败');
+                }
+            } catch (error) {
+                console.error('加载运动类型失败:', error);
+                // 使用默认的运动类型
+                exerciseTypes = getDefaultExerciseTypes();
+                populateExerciseTypesDropdown();
+                showAlert('加载运动类型失败，使用默认类型', 'error');
+            }
+        }
+
+        // 获取默认运动类型
+        function getDefaultExerciseTypes() {
+            return [
+                { id: 1, name: '慢跑', category: '有氧运动', caloriesPerMinute: 8.5 },
+                { id: 2, name: '游泳', category: '有氧运动', caloriesPerMinute: 10.2 },
+                { id: 3, name: '瑜伽', category: '柔韧性训练', caloriesPerMinute: 4.3 },
+                { id: 4, name: '力量训练', category: '力量训练', caloriesPerMinute: 7.8 },
+                { id: 5, name: '骑行', category: '有氧运动', caloriesPerMinute: 9.1 },
+                { id: 6, name: '跳绳', category: '有氧运动', caloriesPerMinute: 11.5 },
+                { id: 7, name: '平板支撑', category: '力量训练', caloriesPerMinute: 3.2 },
+                { id: 8, name: '深蹲', category: '力量训练', caloriesPerMinute: 5.6 }
+            ];
+        }
+
+        // 填充运动类型下拉框
+        function populateExerciseTypesDropdown() {
+            const exerciseTypeSelect = document.getElementById('exerciseTypeId');
+            if (!exerciseTypeSelect) return;
+            
+            // 清空现有选项（除了第一个提示选项）
+            exerciseTypeSelect.innerHTML = '<option value="">选择运动类型</option>';
+            
+            exerciseTypes.forEach(type => {
+                const option = document.createElement('option');
+                option.value = type.id;
+                option.textContent = `${type.name} (${type.category})`;
+                exerciseTypeSelect.appendChild(option);
+            });
+        }
+
+        // 加载用户运动记录
+        async function loadUserExerciseRecords() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    console.log('用户未登录，使用演示数据');
+                    initDemoData();
+                    return;
+                }
+
+                showAlert('正在加载运动记录...', 'success');
+                
+                const response = await exerciseAPI.getUserRecords(currentUser.id);
+                
+                console.log('运动记录API响应:', response);
+                
+                if (response.code === 200) {
+                    if (Array.isArray(response.data)) {
+                        renderExerciseRecords(response.data);
+                        updateStats(response.data);
+                    } else {
+                        console.warn('无法解析响应数据格式，使用模拟数据');
+                        initDemoData();
+                    }
+                } else {
+                    throw new Error(response.msg || '获取数据失败');
+                }
+            } catch (error) {
+                console.error('加载运动记录失败:', error);
+                showAlert('加载失败，使用演示数据', 'error');
+                initDemoData();
+            }
+        }
+
+        // 模拟数据函数
+        function getMockExerciseRecords() {
+            return [
+                {
+                    id: 1,
+                    exerciseName: '慢跑',
+                    caloriesBurned: 180,
+                    duration: 30,
+                    intensity: '中等强度',
+                    recordDate: new Date().toISOString().split('T')[0],
+                    recordTime: '07:30:00',
+                    notes: '公园晨跑，感觉良好'
+                },
+                {
+                    id: 2,
+                    exerciseName: '瑜伽',
+                    caloriesBurned: 135,
+                    duration: 45,
+                    intensity: '低强度',
+                    recordDate: new Date().toISOString().split('T')[0],
+                    recordTime: '19:00:00',
+                    notes: '晚间放松瑜伽'
+                }
+            ];
+        }
+
+        // 初始化演示数据
+        function initDemoData() {
+            const exerciseRecords = getMockExerciseRecords();
+            
+            renderExerciseRecords(exerciseRecords);
+            updateStats(exerciseRecords);
+        }
+
+        // 渲染运动记录
+        function renderExerciseRecords(records) {
+            const exerciseRecordsList = document.getElementById('exerciseRecordsList');
+            if (!exerciseRecordsList) return;
+            
+            if (!Array.isArray(records)) {
+                console.error('renderExerciseRecords: records 不是数组', records);
+                records = [];
+            }
+            
+            if (records.length === 0) {
+                exerciseRecordsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-running"></i>
+                        <h3>暂无运动记录</h3>
+                        <p>点击上方表单添加您的第一条运动记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            exerciseRecordsList.innerHTML = records.map(record => {
+                const recordTime = record.recordTime ? 
+                    record.recordTime.slice(0, 5) : 
+                    (record.createdAt ? new Date(record.createdAt).toTimeString().slice(0,5) : '--:--');
+                
+                return `
+                    <div class="record-item" data-exercise-type="${record.exerciseName}">
+                        <div class="record-info">
+                            <div class="record-header">
+                                <h3>${record.exerciseName}</h3>
+                                <span class="calorie-badge">${Math.round(record.caloriesBurned)} kcal</span>
+                            </div>
+                            <div class="record-details">
+                                <span>时长: ${record.duration}分钟</span>
+                                <span>强度: ${record.intensity}</span>
+                                <span>${recordTime}</span>
+                                ${record.notes ? `<span>备注: ${record.notes}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="record-actions">
+                            <button class="btn-icon edit-record" data-id="${record.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon delete-record" data-id="${record.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // 绑定编辑和删除事件
+            document.querySelectorAll('.edit-record').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const recordId = this.getAttribute('data-id');
+                    editRecord(recordId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-record').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const recordId = this.getAttribute('data-id');
+                    deleteRecord(recordId);
+                });
+            });
+        }
+
+        // 添加运动记录
+        async function addExerciseRecord() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || !currentUser.id) {
+                showAlert('请先登录后再添加记录', 'error');
+                return;
+            }
+
+            const exerciseName = document.getElementById('exerciseName').value;
+            const exerciseTypeId = document.getElementById('exerciseTypeId').value;
+            const caloriesBurned = document.getElementById('caloriesBurned').value;
+            const duration = document.getElementById('duration').value;
+            const intensity = document.getElementById('intensity').value;
+            const recordDate = document.getElementById('recordDate').value;
+            const recordTime = document.getElementById('recordTime').value;
+            const notes = document.getElementById('notes').value;
+            
+            if (!exerciseName || !caloriesBurned || !duration) {
+                showAlert('请至少填写运动名称、消耗热量和时长！', 'error');
+                return;
+            }
+            
+            try {
+                // 构建请求数据
+                const recordData = {
+                    userId: currentUser.id,
+                    exerciseName: exerciseName,
+                    exerciseTypeId: exerciseTypeId ? parseInt(exerciseTypeId) : null,
+                    caloriesBurned: parseFloat(caloriesBurned),
+                    duration: parseInt(duration),
+                    intensity: intensity,
+                    recordDate: recordDate,
+                    recordTime: recordTime ? `${recordDate}T${recordTime}:00.000Z` : null,
+                    notes: notes || ''
+                };
+                
+                console.log('发送的运动记录数据:', recordData);
+                
+                // 显示加载状态
+                const addBtn = document.getElementById('addExerciseBtn');
+                const addBtnText = document.getElementById('addBtnText');
+                const addBtnLoading = document.getElementById('addBtnLoading');
+                
+                addBtn.disabled = true;
+                addBtnText.textContent = '添加中...';
+                addBtnLoading.style.display = 'inline-block';
+                
+                showAlert('正在添加记录...', 'success');
+                
+                // 调用API添加记录
+                const response = await exerciseAPI.addRecord(recordData);
+                
+                if (response.code === 200) {
+                    showAlert('运动记录已添加！', 'success');
+                    
+                    // 清空表单
+                    document.getElementById('exerciseName').value = '';
+                    document.getElementById('caloriesBurned').value = '';
+                    document.getElementById('duration').value = '';
+                    document.getElementById('notes').value = '';
+                    
+                    // 重新加载记录列表
+                    await loadUserExerciseRecords();
+                } else {
+                    throw new Error(response.msg || '添加失败');
+                }
+            } catch (error) {
+                console.error('添加运动记录失败:', error);
+                let errorMessage = error.message;
+                showAlert(`添加失败: ${errorMessage}`, 'error');
+            } finally {
+                // 恢复按钮状态
+                const addBtn = document.getElementById('addExerciseBtn');
+                const addBtnText = document.getElementById('addBtnText');
+                const addBtnLoading = document.getElementById('addBtnLoading');
+                
+                addBtn.disabled = false;
+                addBtnText.textContent = '添加记录';
+                addBtnLoading.style.display = 'none';
+            }
+        }
+
+        // 编辑记录
+        async function editRecord(recordId) {
+            showAlert('编辑功能正在开发中，敬请期待！', 'success');
+        }
+
+        // 删除记录
+        async function deleteRecord(recordId) {
+            if (!confirm('确定要删除这条记录吗？')) {
+                return;
+            }
+            
+            try {
+                showAlert('正在删除记录...', 'success');
+                
+                const response = await exerciseAPI.deleteRecord(recordId);
+                
+                if (response.code === 200) {
+                    showAlert('记录已删除！', 'success');
+                    
+                    // 重新加载记录列表
+                    await loadUserExerciseRecords();
+                } else {
+                    throw new Error(response.msg || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除记录失败:', error);
+                showAlert(`删除失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 筛选记录
+        function filterRecords(filter) {
+            const allRecords = document.querySelectorAll('.record-item');
+            
+            allRecords.forEach(record => {
+                if (filter === 'all') {
+                    record.style.display = 'flex';
+                } else {
+                    // 这里需要根据运动类型进行筛选
+                    // 由于当前记录没有直接存储运动类型，我们暂时使用运动名称
+                    const exerciseName = record.querySelector('h3').textContent.toLowerCase();
+                    const shouldShow = exerciseName.includes(filter.toLowerCase());
+                    record.style.display = shouldShow ? 'flex' : 'none';
+                }
+            });
+        }
+
+        // 更新统计数据
+        function updateStats(records) {
+            const totalCalories = records.reduce((sum, record) => sum + record.caloriesBurned, 0);
+            const totalDuration = records.reduce((sum, record) => sum + record.duration, 0);
+            const totalActivities = records.length;
+            
+            // 计算连续运动天数（简化版）
+            const uniqueDates = [...new Set(records.map(record => record.recordDate))];
+            const currentStreak = uniqueDates.length;
+            
+            document.getElementById('totalCalories').textContent = Math.round(totalCalories);
+            document.getElementById('totalDuration').textContent = Math.round(totalDuration);
+            document.getElementById('totalActivities').textContent = totalActivities;
+            document.getElementById('currentStreak').textContent = currentStreak;
+        }
+
+        // 根据日期加载记录
+        async function loadRecordsByDate(date) {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    return;
+                }
+                
+                showAlert(`正在加载 ${date} 的记录...`, 'success');
+                
+                const response = await exerciseAPI.getUserRecords(currentUser.id);
+                if (response.code === 200 && response.data) {
+                    let records = response.data;
+                    if (!Array.isArray(records)) {
+                        records = [];
+                    }
+                    const filteredRecords = records.filter(record => 
+                        record.recordDate === date
+                    );
+                    renderExerciseRecords(filteredRecords);
+                    updateStats(filteredRecords);
+                }
+            } catch (error) {
+                console.error('按日期加载记录失败:', error);
+                showAlert('加载记录失败', 'error');
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('loginTime');
+            localStorage.removeItem('username');
+            localStorage.removeItem('token');
+            
+            currentUser = null;
+            isLoggedIn = false;
+            
+            updateUIForGuest();
+            
+            showAlert('已成功退出登录！', 'success');
+            
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        }
+
+        // 工具函数：显示提示消息
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem;
+                border-radius: 12px;
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+                max-width: 300px;
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // 添加动画样式
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

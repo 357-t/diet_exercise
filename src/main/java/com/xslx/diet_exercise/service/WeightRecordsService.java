@@ -1,13 +1,28 @@
 package com.xslx.diet_exercise.service;
 
-import com.xslx.diet_exercise.domain.WeightRecords;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.xslx.diet_exercise.domain.WeightRecords;
+import com.xslx.diet_exercise.dto.WeightRecordsDTO;
+import com.xslx.diet_exercise.dto.WeightTrendDTO;
 
-/**
-* @author 27949
-* @description 针对表【weight_records】的数据库操作Service
-* @createDate 2025-10-23 15:58:09
-*/
+import java.math.BigDecimal;
+import java.util.List;
+
 public interface WeightRecordsService extends IService<WeightRecords> {
-
+    
+    boolean addWeightRecord(Long userId, WeightRecordsDTO weightRecordsDTO);
+    
+    List<WeightTrendDTO> getWeightTrend(Long userId, Integer days);
+    
+    WeightRecords getLatestRecord(Long userId);
+    
+    BigDecimal calculateBMI(BigDecimal weight, BigDecimal height);
+    
+    String getHealthStatusByBMI(BigDecimal bmi);
+    
+    Object getWeightStats(Long userId);
+    
+    boolean deleteUserRecord(Long userId, Long recordId);
+    
+    List<WeightRecords> getUserRecords(Long userId);
 }

@@ -1,0 +1,1794 @@
+</html>我需要你按照我组成的代码来获取我的用户个人资料<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人主页 - 食律随行</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --danger-color: #f44336;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark-color);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+            .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            padding: 2rem;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* 个人资料头部 */
+        .profile-header {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .profile-bio {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #3d8b40;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background: #1976d2;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.days { background: var(--primary-color); }
+        .stat-icon.records { background: var(--secondary-color); }
+        .stat-icon.calories { background: var(--accent-color); }
+        .stat-icon.streak { background: var(--danger-color); }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 内容区域 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .content-section {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-header h2 {
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* 最近活动 */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            border: 1px solid #eee;
+        }
+
+        .activity-item:hover {
+            background: var(--light-color);
+            transform: translateX(5px);
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--light-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-desc {
+            color: #666;
+            font-size: 0.875rem;
+        }
+
+        .activity-time {
+            color: #999;
+            font-size: 0.75rem;
+        }
+
+        /* 社区统计 */
+        .community-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .community-stat {
+            text-align: center;
+            padding: 1rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+        }
+
+        .community-stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .community-stat-label {
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        /* 目标进度 */
+        .goal-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .goal-item {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            background: var(--light-color);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .goal-title {
+            font-weight: 600;
+        }
+
+        .goal-progress {
+            font-size: 0.875rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* 图表容器 */
+        .chart-container {
+            height: 250px;
+            margin-top: 1rem;
+        }
+
+        /* 健康状态 */
+        .health-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .bmi-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .health-indicator {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .health-normal { background: #4CAF50; color: white; }
+        .health-overweight { background: #FF9800; color: white; }
+        .health-underweight { background: #2196F3; color: white; }
+        .health-obese { background: #f44336; color: white; }
+
+        /* 用户下拉菜单 */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-name {
+            cursor: pointer;
+            color: var(--primary-color);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            min-width: 140px;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* 显示下拉菜单时 */
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-stats {
+                justify-content: center;
+            }
+
+            .profile-actions {
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .community-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-stats {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* 加载状态 */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .loading::after {
+            content: "加载中...";
+            display: block;
+            text-align: center;
+            padding: 1rem;
+            color: #666;
+        }
+
+        /* 消息提示 */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        /* 模态框动画 */
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modal-content {
+    animation: modalFadeIn 0.3s ease;
+}
+
+/* 表单样式增强 */
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+}
+
+/* 加载状态 */
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fas fa-heartbeat"></i>
+                食律随行
+            </div>
+            <div class="nav-menu">
+                <a href="../index.html" class="nav-link">首页</a>
+                <a href="diet.html" class="nav-link">饮食记录</a>
+                <a href="exercise.html" class="nav-link">运动记录</a>
+                <a href="weight.html" class="nav-link">体重记录</a>
+                <a href="goals.html" class="nav-link">目标管理</a>
+                <a href="community.html" class="nav-link">社区</a>
+                
+                <!-- 用户菜单下拉 -->
+                <div class="user-dropdown">
+                    <span id="userDisplayName" class="user-name dropdown-toggle">用户</span>
+                    <div class="dropdown-menu" id="userDropdownMenu">
+                        <a href="profile.html" class="dropdown-item active">个人主页</a>
+                        <a href="#" class="dropdown-item">账号设置</a>
+                        <a href="#" class="dropdown-item" id="logoutBtn">退出登录</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主要内容 -->
+        <div class="main-content">
+            <!-- 页面标题 -->
+            <div class="page-header">
+                <h1><i class="fas fa-user"></i> 个人主页</h1>
+            </div>
+
+            <!-- 个人资料头部 -->
+            <div class="profile-header">
+                <div class="profile-avatar" id="userAvatar">?</div>
+                <div class="profile-info">
+                    <h1 class="profile-name" id="userName">加载中...</h1>
+                    <p class="profile-bio" id="userBio">健康生活爱好者</p>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="dietRecordsCount">0</div>
+                            <div class="stat-label">饮食记录</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="exerciseRecordsCount">0</div>
+                            <div class="stat-label">运动记录</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="weightRecordsCount">0</div>
+                            <div class="stat-label">体重记录</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="completedGoalsCount">0</div>
+                            <div class="stat-label">已完成目标</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button class="btn btn-outline" id="editProfileBtn">编辑资料</button>
+                    <button class="btn" id="addRecordBtn">快速记录</button>
+                </div>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon days">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="streakDays">0</h3>
+                        <p>连续记录天数</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon records">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalRecords">0</h3>
+                        <p>总记录数</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon calories">
+                        <i class="fas fa-burn"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalCalories">0</h3>
+                        <p>总消耗热量 (kcal)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon streak">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="exerciseStreak">0</h3>
+                        <p>连续运动天数</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 内容网格 -->
+            <div class="content-grid">
+                <!-- 左侧主要内容 -->
+                <div>
+                    <!-- 体重和健康状态 -->
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-weight"></i> 体重与健康</h2>
+                            <a href="weight.html" style="color: var(--primary-color); text-decoration: none; font-size: 0.875rem;">查看详情</a>
+                        </div>
+                        <div class="health-status">
+                            <div>
+                                <div class="bmi-value" id="currentBMI">--</div>
+                                <div style="font-size: 0.875rem; color: #666;">当前BMI</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 1.2rem; font-weight: bold;" id="currentWeight">-- kg</div>
+                                <div class="health-indicator" id="healthStatus">--</div>
+                            </div>
+                            <div style="margin-left: auto;">
+                                <div style="font-size: 0.875rem; color: #666;">目标体重</div>
+                                <div style="font-size: 1rem; font-weight: bold;" id="goalWeight">-- kg</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 健康数据趋势 -->
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-chart-line"></i> 体重趋势</h2>
+                            <div>
+                                <select id="trendPeriod" class="btn-outline" style="padding: 0.5rem; border-radius: var(--border-radius);">
+                                    <option value="7">最近7天</option>
+                                    <option value="30" selected>最近30天</option>
+                                    <option value="90">最近3个月</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="weightTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 最近活动 -->
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-history"></i> 最近活动</h2>
+                            <a href="#" style="color: var(--primary-color); text-decoration: none; font-size: 0.875rem;">查看全部</a>
+                        </div>
+                        <div class="activity-list" id="recentActivities">
+                            <!-- 动态加载活动 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧边栏 -->
+                <div>
+                    <!-- 社区互动 -->
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-users"></i> 社区互动</h2>
+                        </div>
+                        <div class="community-stats">
+                            <div class="community-stat">
+                                <div class="community-stat-value" id="userPostsCount">0</div>
+                                <div class="community-stat-label">我的帖子</div>
+                            </div>
+                            <div class="community-stat">
+                                <div class="community-stat-value" id="userCommentsCount">0</div>
+                                <div class="community-stat-label">我的评论</div>
+                            </div>
+                            <div class="community-stat">
+                                <div class="community-stat-value" id="userLikesCount">0</div>
+                                <div class="community-stat-label">获赞数</div>
+                            </div>
+                            <div class="community-stat">
+                                <div class="community-stat-value" id="userLikesGiven">0</div>
+                                <div class="community-stat-label">点赞数</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 进行中的目标 -->
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-bullseye"></i> 进行中的目标</h2>
+                            <a href="goals.html" style="color: var(--primary-color); text-decoration: none; font-size: 0.875rem;">管理</a>
+                        </div>
+                        <div class="goal-list" id="activeGoals">
+                            <!-- 动态加载目标 -->
+                        </div>
+                    </div>
+
+                    <!-- 运动统计 -->
+                    <div class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-running"></i> 运动统计</h2>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="exerciseChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API基础URL - 根据您的实际后端地址修改
+        const API_BASE_URL = 'http://localhost:8080/api';
+        
+        // 全局变量
+        let currentUser = null;
+        let isLoggedIn = false;
+        let weightTrendChart = null;
+        let exerciseChart = null;
+
+        // 页面加载时执行
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('个人主页已加载');
+            
+            // 检查用户登录状态
+            checkLoginStatus();
+            
+            // 初始化用户下拉菜单
+            initUserDropdown();
+            
+            // 绑定所有按钮的点击事件
+            bindButtons();
+            
+            // 加载统计数据
+            loadStatistics();
+            
+            // 加载最近活动
+            loadRecentActivities();
+            
+            // 加载目标数据
+            loadActiveGoals();
+            
+            // 初始化图表
+            initCharts();
+        });
+
+        // API请求工具函数
+        // 获取请求头
+        function getHeaders() {
+            const token = localStorage.getItem('token');
+            const headers = {
+                'Content-Type': 'application/json',
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            return headers;
+        }
+
+        // 处理API响应
+        async function handleResponse(response) {
+            if (!response.ok) {
+                const error = await response.text();
+                throw new Error(error || '网络请求失败');
+            }
+            return response.json();
+        }
+
+        // 通用GET请求
+        async function apiGet(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'GET',
+                    headers: getHeaders(),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('GET请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 通用POST请求
+        async function apiPost(endpoint, data) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify(data),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('POST请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 通用PUT请求
+        async function apiPut(endpoint, data) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'PUT',
+                    headers: getHeaders(),
+                    body: JSON.stringify(data),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('PUT请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 通用DELETE请求
+        async function apiDelete(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'DELETE',
+                    headers: getHeaders(),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('DELETE请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 检查用户登录状态
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            const loginStatus = localStorage.getItem('isLoggedIn');
+            
+            if (loginStatus === 'true' && savedUser) {
+                currentUser = JSON.parse(savedUser);
+                isLoggedIn = true;
+                updateUIForLoggedInUser();
+            } else {
+                updateUIForGuest();
+            }
+        }
+
+        // 更新界面为已登录用户
+        function updateUIForLoggedInUser() {
+            const username = localStorage.getItem('username') || (currentUser ? currentUser.username : '用户');
+            
+            // 更新用户显示名称
+            const userDisplayName = document.getElementById('userDisplayName');
+            if (userDisplayName) {
+                userDisplayName.textContent = username;
+            }
+            
+            // 更新个人资料
+            document.getElementById('userName').textContent = username;
+            document.getElementById('userAvatar').textContent = username.charAt(0);
+            document.getElementById('userBio').textContent = `${username} | 健康生活爱好者`;
+            
+            console.log('用户已登录:', username);
+        }
+
+        // 更新界面为访客
+        function updateUIForGuest() {
+            // 设置用户显示为访客
+            const userDisplayName = document.getElementById('userDisplayName');
+            if (userDisplayName) {
+                userDisplayName.textContent = '访客模式';
+            }
+            
+            console.log('用户处于访客模式');
+        }
+
+        // 初始化用户下拉菜单
+        function initUserDropdown() {
+            const userDisplayName = document.getElementById('userDisplayName');
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+
+            if (userDisplayName && dropdownMenu) {
+                userDisplayName.addEventListener('click', (e) => {
+                    e.stopPropagation(); // 阻止事件冒泡
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                // 点击其他地方关闭菜单
+                document.addEventListener('click', () => {
+                    dropdownMenu.classList.remove('show');
+                });
+            }
+        }
+
+        // 绑定所有按钮的点击事件
+        function bindButtons() {
+            // 绑定退出按钮
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+            
+           // 在 bindButtons() 函数中修改编辑资料按钮的点击事件
+const editProfileBtn = document.getElementById('editProfileBtn');
+if (editProfileBtn) {
+    editProfileBtn.addEventListener('click', function() {
+        openEditProfileModal();
+    });
+}
+
+// 打开编辑资料模态框
+function openEditProfileModal() {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser || !currentUser.id) {
+        showAlert('请先登录', 'error');
+        return;
+    }
+
+    // 创建模态框
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+    `;
+
+    modal.innerHTML = `
+        <div class="modal-content" style="
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        ">
+            <div class="modal-header" style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1.5rem;
+                padding-bottom: 1rem;
+                border-bottom: 1px solid #eee;
+            ">
+                <h2 style="margin: 0; color: var(--dark-color);">
+                    <i class="fas fa-edit"></i> 编辑资料
+                </h2>
+                <button class="close-btn" style="
+                    background: none;
+                    border: none;
+                    font-size: 1.5rem;
+                    cursor: pointer;
+                    color: #666;
+                ">&times;</button>
+            </div>
+            
+            <form id="editProfileForm">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">手机号</label>
+                    <input type="tel" id="editPhone" class="form-control" 
+                           placeholder="请输入手机号" style="
+                        width: 100%;
+                        padding: 0.75rem;
+                        border: 1px solid #ddd;
+                        border-radius: var(--border-radius);
+                        font-size: 1rem;
+                    ">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">邮箱</label>
+                    <input type="email" id="editEmail" class="form-control" 
+                           placeholder="请输入邮箱" style="
+                        width: 100%;
+                        padding: 0.75rem;
+                        border: 1px solid #ddd;
+                        border-radius: var(--border-radius);
+                        font-size: 1rem;
+                    ">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">性别</label>
+                    <select id="editGender" class="form-control" style="
+                        width: 100%;
+                        padding: 0.75rem;
+                        border: 1px solid #ddd;
+                        border-radius: var(--border-radius);
+                        font-size: 1rem;
+                    ">
+                        <option value="">请选择性别</option>
+                        <option value="1">男</option>
+                        <option value="2">女</option>
+                        <option value="0">其他</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">出生日期</label>
+                    <input type="date" id="editBirthDate" class="form-control" style="
+                        width: 100%;
+                        padding: 0.75rem;
+                        border: 1px solid #ddd;
+                        border-radius: var(--border-radius);
+                        font-size: 1rem;
+                    ">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">身高 (cm)</label>
+                    <input type="number" id="editHeight" class="form-control" 
+                           placeholder="请输入身高" step="0.1" style="
+                        width: 100%;
+                        padding: 0.75rem;
+                        border: 1px solid #ddd;
+                        border-radius: var(--border-radius);
+                        font-size: 1rem;
+                    ">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">个人简介</label>
+                    <textarea id="editBio" class="form-control" 
+                              placeholder="介绍一下自己..." rows="3" style="
+                        width: 100%;
+                        padding: 0.75rem;
+                        border: 1px solid #ddd;
+                        border-radius: var(--border-radius);
+                        font-size: 1rem;
+                        resize: vertical;
+                    "></textarea>
+                </div>
+                
+                <div class="form-actions" style="display: flex; gap: 1rem;">
+                    <button type="button" class="btn btn-outline" id="cancelEditBtn" style="flex: 1;">
+                        取消
+                    </button>
+                    <button type="submit" class="btn" id="saveProfileBtn" style="flex: 1;">
+                        保存
+                    </button>
+                </div>
+            </form>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // 加载当前用户资料
+    loadCurrentUserProfile();
+
+    // 绑定事件
+    const closeBtn = modal.querySelector('.close-btn');
+    const cancelBtn = modal.querySelector('#cancelEditBtn');
+    const form = modal.querySelector('#editProfileForm');
+
+    closeBtn.addEventListener('click', () => modal.remove());
+    cancelBtn.addEventListener('click', () => modal.remove());
+    
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveProfile();
+    });
+
+    // 点击模态框外部关闭
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.remove();
+        }
+    });
+}
+
+// 加载当前用户资料
+async function loadCurrentUserProfile() {
+    try {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || !currentUser.id) {
+            return;
+        }
+
+        // 调用API获取用户资料
+        const response = await apiGet(`/v1/users/profile/${currentUser.id}`);
+        
+        if (response.code === 200) {
+            const userData = response.data;
+            
+            // 填充表单
+            document.getElementById('editPhone').value = userData.phone || '';
+            document.getElementById('editEmail').value = userData.email || '';
+            document.getElementById('editGender').value = userData.gender || '';
+            
+            if (userData.birthDate) {
+                const birthDate = new Date(userData.birthDate);
+                document.getElementById('editBirthDate').value = birthDate.toISOString().split('T')[0];
+            }
+            
+            document.getElementById('editHeight').value = userData.height || '';
+            document.getElementById('editBio').value = userData.bio || '';
+        } else {
+            throw new Error(response.msg || '获取用户资料失败');
+        }
+    } catch (error) {
+        console.error('加载用户资料失败:', error);
+        showAlert('加载用户资料失败', 'error');
+    }
+}
+
+// 保存资料
+async function saveProfile() {
+    try {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || !currentUser.id) {
+            showAlert('请先登录', 'error');
+            return;
+        }
+
+        const saveBtn = document.getElementById('saveProfileBtn');
+        const originalText = saveBtn.textContent;
+        saveBtn.disabled = true;
+        saveBtn.textContent = '保存中...';
+
+        const profileData = {
+            id: currentUser.id,
+            phone: document.getElementById('editPhone').value.trim(),
+            email: document.getElementById('editEmail').value.trim(),
+            gender: document.getElementById('editGender').value ? parseInt(document.getElementById('editGender').value) : null,
+            birthDate: document.getElementById('editBirthDate').value ? new Date(document.getElementById('editBirthDate').value) : null,
+            height: document.getElementById('editHeight').value ? parseFloat(document.getElementById('editHeight').value) : null,
+            bio: document.getElementById('editBio').value.trim()
+        };
+
+        // 调用API更新资料
+        const response = await apiPut('/v1/users/profile', profileData);
+        
+        if (response.code === 200) {
+            showAlert('资料更新成功！', 'success');
+            
+            // 更新本地存储的用户信息
+            const updatedUser = { ...currentUser, ...profileData };
+            localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+            
+            // 关闭模态框
+            document.querySelector('.modal').remove();
+            
+            // 更新页面显示
+            updateProfileDisplay(updatedUser);
+        } else {
+            throw new Error(response.msg || '更新失败');
+        }
+    } catch (error) {
+        console.error('保存资料失败:', error);
+        showAlert(`保存失败: ${error.message}`, 'error');
+    } finally {
+        const saveBtn = document.getElementById('saveProfileBtn');
+        if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = '保存';
+        }
+    }
+}
+
+            // 更新页面显示
+            function updateProfileDisplay(userData) {
+                // 更新头像显示
+                const userAvatar = document.getElementById('userAvatar');
+                if (userAvatar) {
+                    userAvatar.textContent = userData.username ? userData.username.charAt(0) : '?';
+                }
+                
+                // 更新用户名显示
+                const userName = document.getElementById('userName');
+                if (userName) {
+                    userName.textContent = userData.username || '用户';
+                }
+                
+                // 更新个人简介
+                const userBio = document.getElementById('userBio');
+                if (userBio) {
+                    userBio.textContent = userData.bio || `${userData.username || '用户'} | 健康生活爱好者`;
+                }
+            }
+            
+            // 绑定快速记录按钮
+            const addRecordBtn = document.getElementById('addRecordBtn');
+            if (addRecordBtn) {
+                addRecordBtn.addEventListener('click', function() {
+                    // 在实际应用中，这里可以打开一个模态框让用户选择记录类型
+                    window.location.href = 'diet.html';
+                });
+            }
+            
+            // 绑定趋势周期选择
+            const trendPeriod = document.getElementById('trendPeriod');
+            if (trendPeriod) {
+                trendPeriod.addEventListener('change', function() {
+                    loadWeightTrend(parseInt(this.value));
+                });
+            }
+        }
+
+        // 加载统计数据
+        async function loadStatistics() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    console.log('用户未登录，使用演示数据');
+                    initDemoData();
+                    return;
+                }
+
+                // 使用模拟数据，因为实际API可能还未实现
+                const demoData = getMockStatistics();
+                
+                // 更新统计数字
+                document.getElementById('dietRecordsCount').textContent = demoData.dietCount || 0;
+                document.getElementById('exerciseRecordsCount').textContent = demoData.exerciseCount || 0;
+                document.getElementById('weightRecordsCount').textContent = demoData.weightCount || 0;
+                document.getElementById('completedGoalsCount').textContent = demoData.goalsCount || 0;
+                
+                // 计算总记录数
+                const totalRecords = (demoData.dietCount || 0) + (demoData.exerciseCount || 0) + (demoData.weightCount || 0);
+                document.getElementById('totalRecords').textContent = totalRecords;
+                
+                // 运动统计
+                document.getElementById('totalCalories').textContent = demoData.totalCalories || 0;
+                document.getElementById('exerciseStreak').textContent = demoData.consecutiveDays || 0;
+                document.getElementById('streakDays').textContent = demoData.recordDays || 0;
+                
+                // 社区统计
+                document.getElementById('userPostsCount').textContent = demoData.postsCount || 0;
+                document.getElementById('userCommentsCount').textContent = demoData.commentsCount || 0;
+                document.getElementById('userLikesCount').textContent = demoData.likesReceived || 0;
+                document.getElementById('userLikesGiven').textContent = demoData.likesGiven || 0;
+                
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+                initDemoData();
+            }
+        }
+
+        // 加载体重和健康数据
+        async function loadWeightData() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    return;
+                }
+
+                // 使用模拟数据
+                const demoData = getMockWeightData();
+                
+                document.getElementById('currentWeight').textContent = `${demoData.currentWeight || '--'} kg`;
+                document.getElementById('currentBMI').textContent = demoData.currentBMI || '--';
+                document.getElementById('goalWeight').textContent = `${demoData.goalWeight || '--'} kg`;
+                
+                // 更新健康状态
+                const healthStatus = document.getElementById('healthStatus');
+                healthStatus.textContent = demoData.healthStatus || '--';
+                healthStatus.className = 'health-indicator';
+                
+                if (demoData.healthStatus === '正常') {
+                    healthStatus.classList.add('health-normal');
+                } else if (demoData.healthStatus === '超重') {
+                    healthStatus.classList.add('health-overweight');
+                } else if (demoData.healthStatus === '偏瘦') {
+                    healthStatus.classList.add('health-underweight');
+                } else if (demoData.healthStatus === '肥胖') {
+                    healthStatus.classList.add('health-obese');
+                }
+                
+                // 更新体重趋势图表
+                if (demoData.weightTrend && weightTrendChart) {
+                    updateWeightChart(demoData.weightTrend);
+                }
+                
+            } catch (error) {
+                console.error('加载体重数据失败:', error);
+            }
+        }
+
+        // 加载最近活动
+        async function loadRecentActivities() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    // 使用演示数据
+                    const demoActivities = getMockActivities();
+                    renderActivities(demoActivities);
+                    return;
+                }
+
+                // 使用模拟数据
+                const demoActivities = getMockActivities();
+                renderActivities(demoActivities);
+                
+            } catch (error) {
+                console.error('加载最近活动失败:', error);
+                const demoActivities = getMockActivities();
+                renderActivities(demoActivities);
+            }
+        }
+
+        // 渲染活动列表
+        function renderActivities(activities) {
+            const container = document.getElementById('recentActivities');
+            
+            if (!activities || activities.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #666; padding: 2rem;">暂无活动记录</div>';
+                return;
+            }
+            
+            container.innerHTML = activities.map(activity => `
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="${getActivityIcon(activity.type)}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">${activity.title}</div>
+                        <div class="activity-desc">${activity.description}</div>
+                        <div class="activity-time">${formatTime(activity.time)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 加载进行中的目标
+        async function loadActiveGoals() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    // 使用演示数据
+                    const demoGoals = getMockGoals();
+                    renderGoals(demoGoals);
+                    return;
+                }
+
+                // 使用模拟数据
+                const demoGoals = getMockGoals();
+                renderGoals(demoGoals);
+                
+            } catch (error) {
+                console.error('加载目标数据失败:', error);
+                const demoGoals = getMockGoals();
+                renderGoals(demoGoals);
+            }
+        }
+
+        // 渲染目标列表
+        function renderGoals(goals) {
+            const container = document.getElementById('activeGoals');
+            
+            if (!goals || goals.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #666; padding: 1rem;">暂无进行中的目标</div>';
+                return;
+            }
+            
+            container.innerHTML = goals.map(goal => `
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <div class="goal-title">${goal.title}</div>
+                        <div class="goal-progress">${goal.progress}%</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${goal.progress}%;"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 加载体重趋势
+        async function loadWeightTrend(days) {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    return;
+                }
+
+                // 使用模拟数据
+                const demoData = getMockWeightTrend(days);
+                
+                if (demoData && weightTrendChart) {
+                    updateWeightChart(demoData);
+                }
+                
+            } catch (error) {
+                console.error('加载体重趋势失败:', error);
+            }
+        }
+
+        // 初始化图表
+        function initCharts() {
+            // 体重趋势图表
+            const weightCtx = document.getElementById('weightTrendChart').getContext('2d');
+            weightTrendChart = new Chart(weightCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '体重 (kg)',
+                        data: [],
+                        borderColor: '#4CAF50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+            
+            // 运动统计图表
+            const exerciseCtx = document.getElementById('exerciseChart').getContext('2d');
+            exerciseChart = new Chart(exerciseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['有氧运动', '力量训练', '柔韧性', '其他'],
+                    datasets: [{
+                        data: [40, 30, 20, 10],
+                        backgroundColor: [
+                            '#4CAF50',
+                            '#2196F3',
+                            '#FF9800',
+                            '#9C27B0'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // 加载初始数据
+            loadWeightData();
+        }
+
+        // 更新体重图表
+        function updateWeightChart(trendData) {
+            if (!weightTrendChart) return;
+            
+            weightTrendChart.data.labels = trendData.dates || [];
+            weightTrendChart.data.datasets[0].data = trendData.weights || [];
+            weightTrendChart.update();
+        }
+
+        // 获取活动图标
+        function getActivityIcon(type) {
+            const icons = {
+                'diet': 'fas fa-utensils',
+                'exercise': 'fas fa-running',
+                'weight': 'fas fa-weight',
+                'post': 'fas fa-edit',
+                'comment': 'fas fa-comment',
+                'like': 'fas fa-heart',
+                'goal': 'fas fa-bullseye'
+            };
+            
+            return icons[type] || 'fas fa-circle';
+        }
+
+        // 格式化时间
+        function formatTime(timestamp) {
+            const now = new Date();
+            const time = new Date(timestamp);
+            const diff = now - time;
+            
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+            
+            if (minutes < 60) {
+                return `${minutes}分钟前`;
+            } else if (hours < 24) {
+                return `${hours}小时前`;
+            } else if (days < 7) {
+                return `${days}天前`;
+            } else {
+                return time.toLocaleDateString();
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            // 清除用户信息
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('loginTime');
+            localStorage.removeItem('username');
+            localStorage.removeItem('token');
+            
+            currentUser = null;
+            isLoggedIn = false;
+            
+            // 更新界面
+            updateUIForGuest();
+            
+            showAlert('已成功退出登录！', 'success');
+            
+            // 重新加载页面以更新状态
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        }
+
+        // 工具函数：显示提示消息
+        function showAlert(message, type = 'success') {
+            // 创建提示元素
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            // 设置样式
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem;
+                border-radius: 12px;
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+                max-width: 300px;
+            `;
+            
+            // 添加到页面
+            document.body.appendChild(alertDiv);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // 添加动画样式
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 模拟数据函数
+        function getMockStatistics() {
+            return {
+                dietCount: 156,
+                exerciseCount: 89,
+                weightCount: 42,
+                goalsCount: 12,
+                totalCalories: 24560,
+                consecutiveDays: 28,
+                recordDays: 85,
+                postsCount: 23,
+                commentsCount: 45,
+                likesReceived: 156,
+                likesGiven: 89
+            };
+        }
+
+        function getMockWeightData() {
+            return {
+                currentWeight: 70.2,
+                currentBMI: 22.1,
+                goalWeight: 65.0,
+                healthStatus: '正常',
+                weightTrend: {
+                    dates: ['10-01', '10-02', '10-03', '10-04', '10-05', '10-06', '10-07'],
+                    weights: [71.5, 71.2, 70.8, 70.5, 70.3, 70.2, 70.2]
+                }
+            };
+        }
+
+        function getMockActivities() {
+            return [
+                {
+                    type: 'diet',
+                    title: '记录了午餐',
+                    description: '鸡胸肉沙拉 + 全麦面包，热量 420 kcal',
+                    time: new Date(Date.now() - 2 * 60 * 60 * 1000) // 2小时前
+                },
+                {
+                    type: 'exercise',
+                    title: '完成了晨跑',
+                    description: '慢跑 5公里，时长 35分钟，消耗 320 kcal',
+                    time: new Date(Date.now() - 8 * 60 * 60 * 1000) // 8小时前
+                },
+                {
+                    type: 'weight',
+                    title: '记录了体重',
+                    description: '当前体重 70.2 kg，较上周下降 0.5 kg',
+                    time: new Date(Date.now() - 24 * 60 * 60 * 1000) // 1天前
+                },
+                {
+                    type: 'goal',
+                    title: '达成了新目标',
+                    description: '完成每周运动目标，连续运动超过21天',
+                    time: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) // 2天前
+                }
+            ];
+        }
+
+        function getMockGoals() {
+            return [
+                {
+                    title: '体重目标',
+                    progress: 65
+                },
+                {
+                    title: '每周运动目标',
+                    progress: 80
+                },
+                {
+                    title: '每日饮水量',
+                    progress: 45
+                }
+            ];
+        }
+
+        function getMockWeightTrend(days) {
+            const dates = [];
+            const weights = [];
+            
+            for (let i = days - 1; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                dates.push(`${date.getMonth() + 1}-${date.getDate()}`);
+                
+                // 模拟体重数据，从71.5逐渐下降到70.2
+                const weight = 71.5 - (i * (71.5 - 70.2) / (days - 1));
+                weights.push(Math.round(weight * 10) / 10);
+            }
+            
+            return { dates, weights };
+        }
+
+        // 初始化演示数据
+        function initDemoData() {
+            const demoStats = getMockStatistics();
+            
+            // 更新统计数字
+            document.getElementById('dietRecordsCount').textContent = demoStats.dietCount || 0;
+            document.getElementById('exerciseRecordsCount').textContent = demoStats.exerciseCount || 0;
+            document.getElementById('weightRecordsCount').textContent = demoStats.weightCount || 0;
+            document.getElementById('completedGoalsCount').textContent = demoStats.goalsCount || 0;
+            
+            // 计算总记录数
+            const totalRecords = (demoStats.dietCount || 0) + (demoStats.exerciseCount || 0) + (demoStats.weightCount || 0);
+            document.getElementById('totalRecords').textContent = totalRecords;
+            
+            // 运动统计
+            document.getElementById('totalCalories').textContent = demoStats.totalCalories || 0;
+            document.getElementById('exerciseStreak').textContent = demoStats.consecutiveDays || 0;
+            document.getElementById('streakDays').textContent = demoStats.recordDays || 0;
+            
+            // 社区统计
+            document.getElementById('userPostsCount').textContent = demoStats.postsCount || 0;
+            document.getElementById('userCommentsCount').textContent = demoStats.commentsCount || 0;
+            document.getElementById('userLikesCount').textContent = demoStats.likesReceived || 0;
+            document.getElementById('userLikesGiven').textContent = demoStats.likesGiven || 0;
+        }
+    </script>
+</body>
+</html>

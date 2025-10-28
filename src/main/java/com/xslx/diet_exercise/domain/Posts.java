@@ -15,7 +15,7 @@ import lombok.Data;
 @Data
 public class Posts implements Serializable {
     private Long id;
-
+    private String userName;
     private Long userId;
 
     private String title;
@@ -24,7 +24,7 @@ public class Posts implements Serializable {
 
     private Object category;
 
-    private Object images;
+    private String images;
 
     private Integer likesCount;
 

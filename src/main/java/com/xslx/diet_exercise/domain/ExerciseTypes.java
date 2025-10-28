@@ -16,20 +16,15 @@ import lombok.Data;
 @Data
 public class ExerciseTypes implements Serializable {
     private Long id;
-
     private String name;
-
-    private Object category;
-
+    private String category; // 建议改为String类型
     private BigDecimal caloriesPerMinute;
-
     private String description;
-
     private String imageUrl;
-
     private Date createdAt;
+    private Integer status; // 0-禁用 1-启用
 
-    private Integer status;
+    // 移除了difficulty和recommended_duration字段
 
     private static final long serialVersionUID = 1L;
 }

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.xslx.diet_exercise.demos.web;
+package com.xslx.diet_exercise;
 
 /**
  * @author <a href="mailto:chenxilzx1@gmail.com">theonefx</a>

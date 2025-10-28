@@ -15,7 +15,7 @@ import lombok.Data;
 @Data
 public class Comments implements Serializable {
     private Long id;
-
+    private String userName;
     private Long postId;
 
     private Long userId;

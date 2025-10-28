@@ -27,7 +27,7 @@ public class ExerciseRecords implements Serializable {
 
     private Integer duration;
 
-    private Object intensity;
+    private String intensity; // 对应数据库的 ENUM('低强度', '中等强度', '高强度')
 
     private Date recordDate;
 

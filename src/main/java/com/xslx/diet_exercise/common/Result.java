@@ -1,4 +1,4 @@
-package com.xslx.diet_exercise.result;
+package com.xslx.diet_exercise.common;
 
 import lombok.Data;
 import java.io.Serializable;

@@ -1,4 +1,4 @@
-package com.xslx.diet_exercise.controller;
+package com.xslx.diet_exercise.controller.admin;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.xslx.diet_exercise.common.Result;

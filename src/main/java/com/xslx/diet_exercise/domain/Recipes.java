@@ -15,15 +15,16 @@ import lombok.Data;
 @TableName(value ="recipes")
 @Data
 public class Recipes implements Serializable {
+    @TableId(type = IdType.AUTO)
     private Long id;
 
     private String name;
 
     private String description;
 
-    private Object ingredients;
+    private String ingredients;  // 改为String类型，或者使用JSON字段处理
 
-    private Object steps;
+    private String steps;        // 改为String类型
 
     private BigDecimal calories;
 
@@ -35,13 +36,13 @@ public class Recipes implements Serializable {
 
     private Integer cookingTime;
 
-    private Object difficulty;
+    private String difficulty;   // 改为String类型
 
     private String imageUrl;
 
-    private Object category;
+    private String category;     // 改为String类型
 
-    private Object tags;
+    private String tags;         // 改为String类型
 
     private Date createdAt;
 

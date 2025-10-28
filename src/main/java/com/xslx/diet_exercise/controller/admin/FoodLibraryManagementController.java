@@ -1,4 +1,4 @@
-package com.xslx.diet_exercise.controller;
+package com.xslx.diet_exercise.controller.admin;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -209,7 +210,7 @@ public class FoodLibraryManagementController {
         List<FoodLibrary> foodList = foodLibraryService.list(queryWrapper);
         List<String> categories = foodList.stream()
                 .map(FoodLibrary::getCategory)
-                .toList();
+                .collect(Collectors.toList());
 
         return Result.success(categories);
     }

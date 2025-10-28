@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.xslx.diet_exercise.demos.web;
+package com.xslx.diet_exercise;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;

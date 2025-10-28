@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>饮食记录 - 食律随行</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --danger-color: #f44336;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark-color);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 用户认证区域 */
+        .auth-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            padding: 2rem;
+        }
+
+        /* 页面标题和描述 */
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.calorie-intake { background: var(--accent-color); }
+        .stat-icon.protein { background: var(--primary-color); }
+        .stat-icon.carbs { background: var(--secondary-color); }
+        .stat-icon.fat { background: var(--danger-color); }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 记录表单 */
+        .record-form {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #3d8b40;
+            transform: translateY(-2px);
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        /* 记录列表 */
+        .records-section {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--light-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .record-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .record-item {
+            padding: 1.5rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-info {
+            flex: 1;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .record-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .calorie-badge {
+            background: var(--accent-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .record-details {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--dark-color);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            color: var(--primary-color);
+        }
+
+        /* 用户下拉菜单 */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-name {
+            cursor: pointer;
+            color: var(--primary-color);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            min-width: 140px;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* 显示下拉菜单时 */
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .record-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .record-actions {
+                align-self: flex-end;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-options {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* 消息提示 */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* 加载指示器 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fas fa-heartbeat"></i>
+                食律随行
+            </div>
+            <div class="nav-menu">
+                <a href="../index.html" class="nav-link">首页</a>
+                <a href="food.html" class="nav-link">食物与食谱</a>
+                <a href="diet.html" class="nav-link active">饮食记录</a>
+                <a href="exercise.html" class="nav-link">运动记录</a>
+                <a href="weight.html" class="nav-link">体重记录</a>
+                <a href="goals.html" class="nav-link">目标管理</a>
+                <a href="community.html" class="nav-link">社区</a>
+                
+                <!-- 用户菜单下拉 -->
+                <div class="auth-section">
+                    <div class="user-dropdown">
+                        <span id="userDisplayName" class="user-name dropdown-toggle">用户</span>
+                        <div class="dropdown-menu" id="userDropdownMenu">
+                            <a href="profile.html" class="dropdown-item">个人中心</a>
+                            <a href="#" class="dropdown-item" id="logoutBtn">退出</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主要内容 -->
+        <div class="main-content">
+            <!-- 页面标题 -->
+            <div class="page-header">
+                <div>
+                    <h1><i class="fas fa-utensils"></i> 饮食记录</h1>
+                    <p>记录您的每日饮食，追踪营养摄入</p>
+                </div>
+                <div class="date-selector">
+                    <input type="date" id="datePicker" class="form-control">
+                </div>
+            </div>
+
+            <!-- 数据概览 -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon calorie-intake">
+                        <i class="fas fa-fire"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalCalories">0</h3>
+                        <p>总热量(kcal)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon protein">
+                        <i class="fas fa-drumstick-bite"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalProtein">0</h3>
+                        <p>蛋白质(g)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon carbs">
+                        <i class="fas fa-bread-slice"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalCarbs">0</h3>
+                        <p>碳水化合物(g)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon fat">
+                        <i class="fas fa-oil-can"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalFat">0</h3>
+                        <p>脂肪(g)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 记录表单 -->
+            <div class="record-form">
+                <h2 class="form-title"><i class="fas fa-plus-circle"></i> 添加饮食记录</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="foodName">食物名称</label>
+                        <input type="text" id="foodName" class="form-control" placeholder="输入食物名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="calories">热量 (kcal)</label>
+                        <input type="number" id="calories" class="form-control" placeholder="输入热量">
+                    </div>
+                    <div class="form-group">
+                        <label for="mealType">餐次</label>
+                        <select id="mealType" class="form-control">
+                            <option value="早餐">早餐</option>
+                            <option value="午餐">午餐</option>
+                            <option value="晚餐">晚餐</option>
+                            <option value="加餐">加餐</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="foodTime">时间</label>
+                        <input type="time" id="foodTime" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="protein">蛋白质 (g)</label>
+                        <input type="number" id="protein" class="form-control" placeholder="输入蛋白质含量">
+                    </div>
+                    <div class="form-group">
+                        <label for="carbs">碳水化合物 (g)</label>
+                        <input type="number" id="carbs" class="form-control" placeholder="输入碳水化合物含量">
+                    </div>
+                    <div class="form-group">
+                        <label for="fat">脂肪 (g)</label>
+                        <input type="number" id="fat" class="form-control" placeholder="输入脂肪含量">
+                    </div>
+                    <div class="form-group">
+                        <label for="portion">份量</label>
+                        <input type="text" id="portion" class="form-control" placeholder="例: 1碗, 200g">
+                    </div>
+                </div>
+                <button class="btn btn-block" id="addFoodBtn">
+                    <span id="addBtnText">添加记录</span>
+                    <span id="addBtnLoading" class="loading" style="display: none;"></span>
+                </button>
+            </div>
+
+            <!-- 记录列表 -->
+            <div class="records-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-history"></i> 今日饮食记录</h2>
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-filter="all">全部</button>
+                        <button class="filter-btn" data-filter="早餐">早餐</button>
+                        <button class="filter-btn" data-filter="午餐">午餐</button>
+                        <button class="filter-btn" data-filter="晚餐">晚餐</button>
+                        <button class="filter-btn" data-filter="加餐">加餐</button>
+                    </div>
+                </div>
+                
+                <div id="dietRecordsList" class="record-list">
+                    <!-- 动态生成记录 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API基础URL - 根据您的实际后端地址修改
+        const API_BASE_URL = 'http://localhost:8080/api';
+        
+        // 全局变量
+        let currentUser = null;
+        let isLoggedIn = false;
+        
+        // 页面加载时执行
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('饮食记录页面已加载');
+            
+            // 检查用户登录状态
+            checkLoginStatus();
+            
+            // 初始化用户下拉菜单
+            initUserDropdown();
+            
+            // 绑定所有按钮的点击事件
+            bindButtons();
+            
+            // 设置日期选择器为今天
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('datePicker').value = today;
+            
+            // 加载用户饮食记录
+            loadUserDietRecords();
+        });
+
+        // API请求工具函数
+        // 获取请求头
+        function getHeaders() {
+            const token = localStorage.getItem('token');
+            const headers = {
+                'Content-Type': 'application/json',
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            return headers;
+        }
+
+        // 处理API响应
+        async function handleResponse(response) {
+            if (!response.ok) {
+                const error = await response.text();
+                throw new Error(error || '网络请求失败');
+            }
+            return response.json();
+        }
+
+        // 通用GET请求
+        async function apiGet(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'GET',
+                    headers: getHeaders(),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('GET请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 通用POST请求
+        async function apiPost(endpoint, data) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify(data),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('POST请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 通用PUT请求
+        async function apiPut(endpoint, data) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'PUT',
+                    headers: getHeaders(),
+                    body: JSON.stringify(data),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('PUT请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 通用DELETE请求
+        async function apiDelete(endpoint) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'DELETE',
+                    headers: getHeaders(),
+                });
+                return await handleResponse(response);
+            } catch (error) {
+                console.error('DELETE请求失败:', error);
+                throw error;
+            }
+        }
+
+        // 饮食记录相关的API调用
+        const dietAPI = {
+            // 添加饮食记录
+            addRecord: (recordData) => apiPost('/diet/record', recordData),
+            
+            // 更新饮食记录
+            updateRecord: (id, recordData) => apiPut(`/diet/record/${id}`, recordData),
+            
+            // 删除饮食记录
+            deleteRecord: (id) => apiDelete(`/diet/record/${id}`),
+            
+            // 获取用户饮食记录
+            getUserRecords: (userId) => apiGet(`/diet/records/${userId}`),
+            
+            // 获取今日营养统计
+            getTodayNutrition: (userId) => apiGet(`/nutrition/today/${userId}`),
+            
+            // 获取日期范围营养统计
+            getNutritionByRange: (userId, startDate, endDate) => 
+                apiGet(`/nutrition/range/${userId}?startDate=${startDate}&endDate=${endDate}`),
+            
+            // 获取营养趋势
+            getNutritionTrend: (userId, days) => 
+                apiGet(`/nutrition/trend/${userId}?days=${days}`)
+        };
+
+        // 检查用户登录状态
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            const loginStatus = localStorage.getItem('isLoggedIn');
+            
+            if (loginStatus === 'true' && savedUser) {
+                currentUser = JSON.parse(savedUser);
+                isLoggedIn = true;
+                updateUIForLoggedInUser();
+            } else {
+                updateUIForGuest();
+            }
+        }
+
+        // 更新界面为已登录用户
+        function updateUIForLoggedInUser() {
+            const username = localStorage.getItem('username') || (currentUser ? currentUser.username : '用户');
+            
+            // 更新用户显示名称
+            const userDisplayName = document.getElementById('userDisplayName');
+            if (userDisplayName) {
+                userDisplayName.textContent = username;
+            }
+            
+            console.log('用户已登录:', username);
+        }
+
+        // 更新界面为访客
+        function updateUIForGuest() {
+            // 设置用户显示为访客
+            const userDisplayName = document.getElementById('userDisplayName');
+            if (userDisplayName) {
+                userDisplayName.textContent = '访客模式';
+            }
+            
+            console.log('用户处于访客模式');
+        }
+
+        // 初始化用户下拉菜单
+        function initUserDropdown() {
+            const userDisplayName = document.getElementById('userDisplayName');
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+
+            if (userDisplayName && dropdownMenu) {
+                userDisplayName.addEventListener('click', (e) => {
+                    e.stopPropagation(); // 阻止事件冒泡
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                // 点击其他地方关闭菜单
+                document.addEventListener('click', () => {
+                    dropdownMenu.classList.remove('show');
+                });
+            }
+        }
+
+        // 绑定所有按钮的点击事件
+        function bindButtons() {
+            // 绑定退出按钮
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    logout();
+                });
+            }
+            
+            // 绑定添加食物按钮
+            const addFoodBtn = document.getElementById('addFoodBtn');
+            if (addFoodBtn) {
+                addFoodBtn.addEventListener('click', addFoodRecord);
+            }
+            
+            // 绑定筛选按钮
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 移除所有按钮的active类
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    // 给当前按钮添加active类
+                    this.classList.add('active');
+                    
+                    // 筛选记录
+                    const filter = this.getAttribute('data-filter');
+                    filterRecords(filter);
+                });
+            });
+            
+            // 绑定日期选择器
+            const datePicker = document.getElementById('datePicker');
+            if (datePicker) {
+                datePicker.addEventListener('change', function() {
+                    // 根据选择的日期加载记录
+                    loadRecordsByDate(this.value);
+                });
+            }
+        }
+
+        // 加载用户饮食记录
+        // ... 之前的代码 ...
+
+// 修改后的 loadUserDietRecords 函数
+async function loadUserDietRecords() {
+    try {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser || !currentUser.id) {
+            console.log('用户未登录，使用演示数据');
+            initDemoData();
+            return;
+        }
+
+        showAlert('正在加载饮食记录...', 'success');
+        
+        // 调用API获取用户饮食记录
+        const response = await dietAPI.getUserRecords(currentUser.id);
+        
+        console.log('API响应:', response);
+        
+        if (response.code === 200) {
+            // 如果返回的是数组，直接使用
+            if (Array.isArray(response.data)) {
+                renderDietRecords(response.data);
+                updateStats(response.data);
+            } 
+            // 如果返回的是字符串（说明后端还未修改），则使用模拟数据
+            else if (typeof response.data === 'string') {
+                console.warn('后端返回的是字符串，使用模拟数据');
+                initDemoData();
+            }
+            // 其他情况使用空数组
+            else {
+                console.warn('无法解析响应数据格式，使用空数组');
+                renderDietRecords([]);
+            }
+        } else {
+            throw new Error(response.msg || '获取数据失败');
+        }
+    } catch (error) {
+        console.error('加载饮食记录失败:', error);
+        showAlert('加载失败，使用演示数据', 'error');
+        initDemoData();
+    }
+}
+
+// ... 其余的JavaScript代码 ...
+
+        // 在API工具函数中添加一个模拟数据函数作为备用
+        async function getUserRecordsWithFallback(userId) {
+            try {
+                const response = await dietAPI.getUserRecords(userId);
+                console.log('API响应:', response);
+                
+                // 检查响应结构
+                if (response && response.code === 200) {
+                    // 如果data是数组，直接返回
+                    if (Array.isArray(response.data)) {
+                        return response.data;
+                    }
+                    // 如果data是对象但包含records字段
+                    else if (response.data && Array.isArray(response.data.records)) {
+                        return response.data.records;
+                    }
+                    // 其他情况返回空数组
+                    else {
+                        console.warn('无法解析响应数据格式，使用空数组');
+                        return [];
+                    }
+                } else {
+                    throw new Error(response.msg || '获取数据失败');
+                }
+            } catch (error) {
+                console.error('获取用户记录失败:', error);
+                // 返回模拟数据作为备用
+                return getMockDietRecords();
+            }
+        }
+
+        // 模拟数据函数
+        function getMockDietRecords() {
+            return [
+                {
+                    id: 1,
+                    foodName: '鸡胸肉',
+                    calories: 320,
+                    mealType: '午餐',
+                    recordTime: '12:30:00',
+                    protein: 45,
+                    carbs: 2,
+                    fat: 8,
+                    portion: '150g',
+                    recordDate: new Date().toISOString().split('T')[0]
+                },
+                {
+                    id: 2,
+                    foodName: '苹果',
+                    calories: 95,
+                    mealType: '加餐',
+                    recordTime: '15:20:00',
+                    protein: 0.5,
+                    carbs: 25,
+                    fat: 0.3,
+                    portion: '1个',
+                    recordDate: new Date().toISOString().split('T')[0]
+                }
+            ];
+        }
+
+        // 初始化演示数据
+        function initDemoData() {
+            const dietRecords = getMockDietRecords();
+            
+            renderDietRecords(dietRecords);
+            updateStats(dietRecords);
+        }
+
+        // 渲染饮食记录
+        function renderDietRecords(records) {
+            const dietRecordsList = document.getElementById('dietRecordsList');
+            if (!dietRecordsList) return;
+            
+            // 确保 records 是数组
+            if (!Array.isArray(records)) {
+                console.error('renderDietRecords: records 不是数组', records);
+                records = [];
+            }
+            
+            if (records.length === 0) {
+                dietRecordsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-utensils"></i>
+                        <h3>暂无饮食记录</h3>
+                        <p>点击上方表单添加您的第一条饮食记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            dietRecordsList.innerHTML = records.map(record => {
+                // 格式化时间显示
+                const recordTime = record.recordTime ? 
+                    record.recordTime.slice(0, 5) : 
+                    (record.createdAt ? new Date(record.createdAt).toTimeString().slice(0,5) : '--:--');
+                
+                return `
+                    <div class="record-item" data-meal-type="${record.mealType}">
+                        <div class="record-info">
+                            <div class="record-header">
+                                <h3>${record.foodName}</h3>
+                                <span class="calorie-badge">${Math.round(record.calories)} kcal</span>
+                            </div>
+                            <div class="record-details">
+                                <span>${record.mealType}</span>
+                                <span>${recordTime}</span>
+                                <span>蛋白质: ${Math.round(record.protein || 0)}g</span>
+                                <span>碳水: ${Math.round(record.carbs || 0)}g</span>
+                                <span>脂肪: ${Math.round(record.fat || 0)}g</span>
+                                <span>份量: ${record.portion || '1份'}</span>
+                            </div>
+                        </div>
+                        <div class="record-actions">
+                            <button class="btn-icon edit-record" data-id="${record.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-icon delete-record" data-id="${record.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // 绑定编辑和删除事件
+            document.querySelectorAll('.edit-record').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const recordId = this.getAttribute('data-id');
+                    editRecord(recordId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-record').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const recordId = this.getAttribute('data-id');
+                    deleteRecord(recordId);
+                });
+            });
+        }
+
+        // 添加饮食记录
+        async function addFoodRecord() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || !currentUser.id) {
+                showAlert('请先登录后再添加记录', 'error');
+                return;
+            }
+
+            const foodName = document.getElementById('foodName').value;
+            const calories = document.getElementById('calories').value;
+            const mealType = document.getElementById('mealType').value;
+            const foodTime = document.getElementById('foodTime').value;
+            const protein = document.getElementById('protein').value;
+            const carbs = document.getElementById('carbs').value;
+            const fat = document.getElementById('fat').value;
+            const portion = document.getElementById('portion').value;
+            
+            if (!foodName || !calories) {
+                showAlert('请至少填写食物名称和热量！', 'error');
+                return;
+            }
+            
+            try {
+                // 修复日期格式问题 - 使用ISO格式
+                const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+                
+                // 构建请求数据
+                const recordData = {
+                    userId: currentUser.id,
+                    foodName: foodName,
+                    calories: parseFloat(calories),
+                    protein: protein ? parseFloat(protein) : 0,
+                    carbs: carbs ? parseFloat(carbs) : 0,
+                    fat: fat ? parseFloat(fat) : 0,
+                    mealType: mealType,
+                    portion: portion || '1份',
+                    quantity: 1, // 默认数量
+                    unit: '份', // 默认单位
+                    recordDate: today,
+                    // 修复：将时间格式改为后端可接受的格式
+                    recordTime: foodTime ? `${today}T${foodTime}:00.000Z` : null,
+                    notes: ''
+                };
+                
+                console.log('发送的数据:', recordData);
+                
+                // 显示加载状态
+                const addBtn = document.getElementById('addFoodBtn');
+                const addBtnText = document.getElementById('addBtnText');
+                const addBtnLoading = document.getElementById('addBtnLoading');
+                
+                addBtn.disabled = true;
+                addBtnText.textContent = '添加中...';
+                addBtnLoading.style.display = 'inline-block';
+                
+                showAlert('正在添加记录...', 'success');
+                
+                // 调用API添加记录
+                const response = await dietAPI.addRecord(recordData);
+                
+                if (response.code === 200) {
+                    showAlert('饮食记录已添加！', 'success');
+                    
+                    // 清空表单
+                    document.getElementById('foodName').value = '';
+                    document.getElementById('calories').value = '';
+                    document.getElementById('protein').value = '';
+                    document.getElementById('carbs').value = '';
+                    document.getElementById('fat').value = '';
+                    document.getElementById('portion').value = '';
+                    
+                    // 重新加载记录列表
+                    await loadUserDietRecords();
+                } else {
+                    throw new Error(response.msg || '添加失败');
+                }
+            } catch (error) {
+                console.error('添加饮食记录失败:', error);
+                // 提供更详细的错误信息
+                let errorMessage = error.message;
+                if (errorMessage.includes('recordTime')) {
+                    errorMessage = '时间格式错误，请确保使用正确的时间格式';
+                }
+                showAlert(`添加失败: ${errorMessage}`, 'error');
+            } finally {
+                // 恢复按钮状态
+                const addBtn = document.getElementById('addFoodBtn');
+                const addBtnText = document.getElementById('addBtnText');
+                const addBtnLoading = document.getElementById('addBtnLoading');
+                
+                addBtn.disabled = false;
+                addBtnText.textContent = '添加记录';
+                addBtnLoading.style.display = 'none';
+            }
+        }
+
+        // 编辑记录
+        async function editRecord(recordId) {
+            // 这里可以实现编辑功能
+            // 首先获取记录详情，然后填充表单，最后调用更新API
+            showAlert('编辑功能正在开发中，敬请期待！', 'success');
+        }
+
+        // 删除记录
+        async function deleteRecord(recordId) {
+            if (!confirm('确定要删除这条记录吗？')) {
+                return;
+            }
+            
+            try {
+                showAlert('正在删除记录...', 'success');
+                
+                const response = await dietAPI.deleteRecord(recordId);
+                
+                if (response.code === 200) {
+                    showAlert('记录已删除！', 'success');
+                    
+                    // 重新加载记录列表
+                    await loadUserDietRecords();
+                } else {
+                    throw new Error(response.msg || '删除失败');
+                }
+            } catch (error) {
+                console.error('删除记录失败:', error);
+                showAlert(`删除失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 筛选记录
+        function filterRecords(filter) {
+            const allRecords = document.querySelectorAll('.record-item');
+            
+            allRecords.forEach(record => {
+                if (filter === 'all' || record.getAttribute('data-meal-type') === filter) {
+                    record.style.display = 'flex';
+                } else {
+                    record.style.display = 'none';
+                }
+            });
+        }
+
+        // 更新统计数据（演示用）
+        function updateStats(records) {
+            const totalCalories = records.reduce((sum, record) => sum + record.calories, 0);
+            const totalProtein = records.reduce((sum, record) => sum + (record.protein || 0), 0);
+            const totalCarbs = records.reduce((sum, record) => sum + (record.carbs || 0), 0);
+            const totalFat = records.reduce((sum, record) => sum + (record.fat || 0), 0);
+            
+            document.getElementById('totalCalories').textContent = Math.round(totalCalories);
+            document.getElementById('totalProtein').textContent = Math.round(totalProtein);
+            document.getElementById('totalCarbs').textContent = Math.round(totalCarbs);
+            document.getElementById('totalFat').textContent = Math.round(totalFat);
+        }
+
+        // 根据日期加载记录
+        async function loadRecordsByDate(date) {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    return;
+                }
+                
+                showAlert(`正在加载 ${date} 的记录...`, 'success');
+                
+                // 这里可以调用根据日期查询的API
+                // 暂时使用获取所有记录然后前端过滤的方式
+                const response = await dietAPI.getUserRecords(currentUser.id);
+                if (response.code === 200 && response.data) {
+                    let records = response.data;
+                    // 确保是数组
+                    if (!Array.isArray(records)) {
+                        records = [];
+                    }
+                    const filteredRecords = records.filter(record => 
+                        record.recordDate === date
+                    );
+                    renderDietRecords(filteredRecords);
+                    updateStats(filteredRecords);
+                }
+            } catch (error) {
+                console.error('按日期加载记录失败:', error);
+                showAlert('加载记录失败', 'error');
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            // 清除用户信息
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('loginTime');
+            localStorage.removeItem('username');
+            localStorage.removeItem('token');
+            
+            currentUser = null;
+            isLoggedIn = false;
+            
+            // 更新界面
+            updateUIForGuest();
+            
+            showAlert('已成功退出登录！', 'success');
+            
+            // 重新加载页面以更新状态
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        }
+
+        // 工具函数：显示提示消息
+        function showAlert(message, type = 'success') {
+            // 创建提示元素
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            // 设置样式
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem;
+                border-radius: 12px;
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+                max-width: 300px;
+            `;
+            
+            // 添加到页面
+            document.body.appendChild(alertDiv);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // 添加动画样式
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,6 +1,1795 @@
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食律随行 - 健康管理系统</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --danger-color: #f44336;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+            min-height: 100vh;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark-color);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            padding: 2rem;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .welcome-section h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.calorie-intake { background: var(--accent-color); }
+        .stat-icon.calorie-burn { background: var(--danger-color); }
+        .stat-icon.weight { background: var(--primary-color); }
+        .stat-icon.goal { background: var(--secondary-color); }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 快速操作 */
+        .quick-actions {
+            margin-bottom: 2rem;
+        }
+
+        .quick-actions h2 {
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-card {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            color: var(--dark-color);
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            color: var(--primary-color);
+        }
+
+        .action-card i {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+
+        /* 最近记录 */
+        .recent-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .recent-diet,
+        .recent-exercise {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .recent-section h3 {
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .record-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .record-item {
+            padding: 1rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .calorie-badge {
+            background: #FF9800;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .record-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        /* 用户下拉菜单 */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-name {
+            cursor: pointer;
+            color: var(--primary-color);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            min-width: 140px;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* 显示下拉菜单时 */
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 演示提示 */
+        .demo-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        /* 权限控制相关样式 */
+        .require-login {
+            position: relative;
+        }
+        
+        .require-login::after {
+            content: "需登录";
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+        
+        .guest-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .guest-feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            text-align: center;
+            transition: var(--transition);
+            text-decoration: none;
+            color: var(--dark-color);
+        }
+
+        .guest-feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .guest-feature-card i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .guest-feature-card h3 {
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+
+        .guest-feature-card p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-link {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .feature-link:hover {
+            background: #3d8b40;
+            transform: translateY(-2px);
+        }
+
+        .guest-restriction {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            color: #1565c0;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .login-prompt {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        /* 弹窗样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background: white;
+            width: 60%;
+            max-width: 600px;
+            min-width: 400px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #3d8b40;
+            transform: translateY(-2px);
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        .food-item, .exercise-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .food-details, .exercise-details {
+            flex: 1;
+        }
+
+        .food-calories, .exercise-calories {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .food-actions, .exercise-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--dark-color);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            color: var(--primary-color);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .recent-section {
+                grid-template-columns: 1fr;
+            }
+
+            .action-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-card {
+                width: 90%;
+                min-width: 300px;
+            }
+            
+            .guest-features {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+
+        /* 消息提示 */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
 <body>
-<h1>hello word!!!</h1>
-<p>this is a html page</p>
+    <div class="container">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fas fa-heartbeat"></i>
+                食律随行
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link active">首页</a>
+                <a href="pages/food.html" class="nav-link">食物与食谱</a>
+                <a href="pages/diet.html" class="nav-link require-login">饮食记录</a>
+                <a href="pages/exercise.html" class="nav-link require-login">运动记录</a>
+                <a href="pages/weight.html" class="nav-link require-login">体重记录</a>
+                <a href="pages/goals.html" class="nav-link require-login">目标管理</a>
+                
+                <a href="pages/community.html" class="nav-link">社区</a>
+                
+                <!-- 用户菜单下拉 -->
+                <div class="user-dropdown">
+                    <span id="userDisplayName" class="user-name dropdown-toggle">访客模式</span>
+                    <div class="dropdown-menu" id="userDropdownMenu">
+                        <a href="#" class="dropdown-item" id="loginBtn">登录/注册</a>
+                        <a href="#" class="dropdown-item" id="demoBtn">切换演示数据</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主要内容 -->
+        <div class="main-content">
+            <!-- 访客限制提示 -->
+            <div class="guest-restriction">
+                <i class="fas fa-user-clock"></i>
+                <h2>欢迎来到食律随行健康管理系统！</h2>
+                <p>您当前处于访客模式，可以浏览公开内容。登录后可解锁个人健康管理功能。</p>
+            </div>
+
+            <!-- 访客可用功能 -->
+            <div class="guest-features">
+                <div class="guest-feature-card">
+                    <i class="fas fa-utensils"></i>
+                    <h3>食物库</h3>
+                    <p>浏览上千种食物的营养成分和热量信息，帮助您做出更健康的饮食选择。</p>
+                    <a href="pages/food-library.html" class="feature-link">浏览食物库</a>
+                </div>
+                
+                <div class="guest-feature-card">
+                    <i class="fas fa-book-open"></i>
+                    <h3>推荐食谱</h3>
+                    <p>发现适合不同健康需求的营养食谱，从减脂餐到增肌餐，应有尽有。</p>
+                    <a href="pages/recipes.html" class="feature-link">查看食谱</a>
+                </div>
+                
+                <div class="guest-feature-card">
+                    <i class="fas fa-users"></i>
+                    <h3>社区论坛</h3>
+                    <p>加入健康生活社区，与志同道合的朋友分享经验、获取支持和灵感。</p>
+                    <a href="pages/community.html" class="feature-link">进入社区</a>
+                </div>
+            </div>
+
+            <!-- 登录提示 -->
+            <div class="login-prompt">
+                <h3>想要更多功能？</h3>
+                <p>登录后即可使用个人饮食记录、运动追踪、体重管理和目标设定等完整功能！</p>
+                <button class="btn" id="promptLoginBtn" style="margin-top: 1rem;">
+                    <i class="fas fa-sign-in-alt"></i> 立即登录/注册
+                </button>
+            </div>
+
+            <!-- 以下内容对游客隐藏 -->
+            <div id="userContent" style="display: none;">
+                <!-- 演示提示 -->
+                <div class="demo-notice">
+                    <i class="fas fa-info-circle"></i> 您当前处于访客模式，可以体验系统功能。登录后可以保存个人数据。
+                </div>
+
+                <!-- 欢迎区域 -->
+                <div class="welcome-section">
+                    <h1>欢迎使用食律随行健康管理系统！</h1>
+                    <p>开始您的健康生活之旅 💪</p>
+                </div>
+
+                <!-- 数据概览 -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon calorie-intake">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="todayCalories">1850</h3>
+                            <p>今日摄入(kcal)</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon calorie-burn">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="todayBurned">420</h3>
+                            <p>今日消耗(kcal)</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon weight">
+                            <i class="fas fa-weight"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="currentWeight">70.2</h3>
+                            <p>当前体重(kg)</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon goal">
+                            <i class="fas fa-flag"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="goalProgress">65%</h3>
+                            <p>目标进度</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 快速操作 -->
+                <div class="quick-actions">
+                    <h2>快速操作</h2>
+                    <div class="action-grid">
+                        <div class="action-card" id="dietBtn">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>记录饮食</span>
+                        </div>
+                        <div class="action-card" id="exerciseBtn">
+                            <i class="fas fa-running"></i>
+                            <span>记录运动</span>
+                        </div>
+                        <div class="action-card" id="weightBtn">
+                            <i class="fas fa-weight"></i>
+                            <span>记录体重</span>
+                        </div>
+                        <div class="action-card" id="goalBtn">
+                            <i class="fas fa-bullseye"></i>
+                            <span>设定目标</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 最近记录 -->
+                <div class="recent-section">
+                    <div class="recent-diet">
+                        <h3>最近饮食记录</h3>
+                        <div id="recentDietList" class="record-list">
+                            <div class="record-item">
+                                <div class="record-header">
+                                    <strong>鸡胸肉</strong>
+                                    <span class="calorie-badge">320 kcal</span>
+                                </div>
+                                <div class="record-details">
+                                    <span>午餐</span>
+                                    <span>12:30</span>
+                                </div>
+                            </div>
+                            <div class="record-item">
+                                <div class="record-header">
+                                    <strong>苹果</strong>
+                                    <span class="calorie-badge">95 kcal</span>
+                                </div>
+                                <div class="record-details">
+                                    <span>加餐</span>
+                                    <span>15:20</span>
+                                </div>
+                            </div>
+                            <div class="record-item">
+                                <div class="record-header">
+                                    <strong>米饭</strong>
+                                    <span class="calorie-badge">280 kcal</span>
+                                </div>
+                                <div class="record-details">
+                                    <span>晚餐</span>
+                                    <span>18:45</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="recent-exercise">
+                        <h3>最近运动记录</h3>
+                        <div id="recentExerciseList" class="record-list">
+                            <div class="record-item">
+                                <div class="record-header">
+                                    <strong>慢跑</strong>
+                                    <span class="calorie-badge">180 kcal</span>
+                                </div>
+                                <div class="record-details">
+                                    <span>30 分钟</span>
+                                    <span>07:30</span>
+                                </div>
+                            </div>
+                            <div class="record-item">
+                                <div class="record-header">
+                                    <strong>瑜伽</strong>
+                                    <span class="calorie-badge">135 kcal</span>
+                                </div>
+                                <div class="record-details">
+                                    <span>45 分钟</span>
+                                    <span>19:00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>登录/注册</h2>
+                <button class="modal-close" data-modal="loginModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" class="form-control" placeholder="输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" class="form-control" placeholder="输入密码">
+                </div>
+                <div class="form-group">
+                    <label for="remember">
+                        <input type="checkbox" id="remember"> 记住我
+                    </label>
+                </div>
+                <button class="btn btn-block" id="doLoginBtn">登录</button>
+                <div style="text-align: center; margin-top: 1rem;">
+                    <p>还没有账号？<a href="#" id="registerLink">立即注册</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 记录饮食弹窗 -->
+    <div class="modal-overlay" id="dietModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>记录饮食</h2>
+                <button class="modal-close" data-modal="dietModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="foodName">食物名称</label>
+                    <input type="text" id="foodName" class="form-control" placeholder="输入食物名称">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="calories">热量 (kcal)</label>
+                        <input type="number" id="calories" class="form-control" placeholder="输入热量">
+                    </div>
+                    <div class="form-group">
+                        <label for="mealType">餐次</label>
+                        <select id="mealType" class="form-control">
+                            <option value="早餐">早餐</option>
+                            <option value="午餐">午餐</option>
+                            <option value="晚餐">晚餐</option>
+                            <option value="加餐">加餐</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-block" id="addFoodBtn">添加食物</button>
+                
+                <div class="food-list" style="margin-top: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem;">今日已记录食物</h3>
+                    <div id="foodItems">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 记录运动弹窗 -->
+    <div class="modal-overlay" id="exerciseModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>记录运动</h2>
+                <button class="modal-close" data-modal="exerciseModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="exerciseName">运动名称</label>
+                    <input type="text" id="exerciseName" class="form-control" placeholder="输入运动名称">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="duration">时长 (分钟)</label>
+                        <input type="number" id="duration" class="form-control" placeholder="输入运动时长">
+                    </div>
+                    <div class="form-group">
+                        <label for="caloriesBurned">消耗热量 (kcal)</label>
+                        <input type="number" id="caloriesBurned" class="form-control" placeholder="输入消耗热量">
+                    </div>
+                </div>
+                <button class="btn btn-block" id="addExerciseBtn">添加运动</button>
+                
+                <div class="exercise-list" style="margin-top: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem;">今日已记录运动</h3>
+                    <div id="exerciseItems">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 记录体重弹窗 -->
+    <div class="modal-overlay" id="weightModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>记录体重</h2>
+                <button class="modal-close" data-modal="weightModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="weightValue">体重 (kg)</label>
+                    <input type="number" id="weightValue" class="form-control" placeholder="输入体重" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="weightDate">日期</label>
+                    <input type="date" id="weightDate" class="form-control">
+                </div>
+                <button class="btn btn-block" id="saveWeightBtn">保存体重记录</button>
+                
+                <div class="weight-history" style="margin-top: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem;">最近体重记录</h3>
+                    <div id="weightHistory">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设定目标弹窗 -->
+    <div class="modal-overlay" id="goalModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>设定目标</h2>
+                <button class="modal-close" data-modal="goalModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="goalType">目标类型</label>
+                    <select id="goalType" class="form-control">
+                        <option value="weight">体重目标</option>
+                        <option value="calorie">热量目标</option>
+                        <option value="exercise">运动目标</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="goalTarget">目标值</label>
+                    <input type="number" id="goalTarget" class="form-control" placeholder="输入目标值">
+                </div>
+                <div class="form-group">
+                    <label for="goalDeadline">截止日期</label>
+                    <input type="date" id="goalDeadline" class="form-control">
+                </div>
+                <button class="btn btn-block" id="saveGoalBtn">保存目标</button>
+                
+                <div class="goal-list" style="margin-top: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem;">当前目标</h3>
+                    <div id="currentGoals">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+
+        // 页面加载时执行
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('食律随行健康管理系统主页已加载');
+            
+            // 检查用户登录状态
+            checkLoginStatus();
+            
+            // 初始化用户下拉菜单
+            initUserDropdown();
+            
+            // 绑定所有按钮的点击事件
+            bindButtons();
+            
+            // 绑定导航链接点击事件
+            bindNavLinks();
+            
+            // 初始化演示数据
+            initDemoData();
+        });
+
+        // 检查用户登录状态
+        function checkLoginStatus() {
+            // 从localStorage获取用户信息
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                isLoggedIn = true;
+                updateUIForLoggedInUser();
+            } else {
+                updateUIForGuest();
+            }
+        }
+
+        // 更新界面为已登录用户
+        function updateUIForLoggedInUser() {
+             const username = localStorage.getItem('username') || currentUser.username || '用户';
+        
+        // 更新用户显示名称
+            document.getElementById('userDisplayName').textContent = username;
+            // 更新用户显示名称
+            document.getElementById('userDisplayName').textContent = currentUser.username;
+            
+            // 更新下拉菜单
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.textContent = '退出登录';
+            loginBtn.id = 'logoutBtn';
+            
+            // 移除需要登录的标记
+            document.querySelectorAll('.require-login').forEach(element => {
+                element.classList.remove('require-login');
+            });
+            
+            // 显示用户内容，隐藏访客内容
+            document.getElementById('userContent').style.display = 'block';
+            document.querySelector('.guest-restriction').style.display = 'none';
+            document.querySelector('.guest-features').style.display = 'none';
+            document.querySelector('.login-prompt').style.display = 'none';
+            
+            // 更新提示信息
+            document.querySelector('.demo-notice').innerHTML = 
+                '<i class="fas fa-info-circle"></i> 欢迎回来，' + currentUser.username + '！';
+        }
+
+        // 更新界面为访客
+        function updateUIForGuest() {
+            // 设置用户显示为访客
+            document.getElementById('userDisplayName').textContent = '访客模式';
+            
+            // 更新下拉菜单
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.textContent = '登录/注册';
+                logoutBtn.id = 'loginBtn';
+            }
+            
+            // 隐藏用户内容，显示访客内容
+            document.getElementById('userContent').style.display = 'none';
+            document.querySelector('.guest-restriction').style.display = 'block';
+            document.querySelector('.guest-features').style.display = 'grid';
+            document.querySelector('.login-prompt').style.display = 'block';
+        }
+
+        // 初始化用户下拉菜单
+        function initUserDropdown() {
+            const userDisplayName = document.getElementById('userDisplayName');
+            const dropdownMenu = document.getElementById('userDropdownMenu');
+
+            if (userDisplayName && dropdownMenu) {
+                userDisplayName.addEventListener('click', (e) => {
+                    e.stopPropagation(); // 阻止事件冒泡
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                // 点击其他地方关闭菜单
+                document.addEventListener('click', () => {
+                    dropdownMenu.classList.remove('show');
+                });
+            }
+        }
+
+        // 绑定导航链接点击事件
+        function bindNavLinks() {
+            // 绑定需要登录的导航链接
+            document.querySelectorAll('.nav-link.require-login').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    if (!isLoggedIn) {
+                        e.preventDefault();
+                        showAlert('请先登录以访问此页面！', 'error');
+                        openModal('loginModal');
+                    }
+                });
+            });
+        }
+
+        // 绑定所有按钮的点击事件
+        function bindButtons() {
+            // 绑定登录/退出按钮
+            const loginBtn = document.getElementById('loginBtn');
+            if (loginBtn) {
+                loginBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (isLoggedIn) {
+                        // 执行退出登录
+                        logout();
+                    } else {
+                        // 打开登录弹窗
+                        openModal('loginModal');
+                    }
+                });
+            }
+            
+            // 绑定登录提示按钮
+            const promptLoginBtn = document.getElementById('promptLoginBtn');
+            if (promptLoginBtn) {
+                promptLoginBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    openModal('loginModal');
+                });
+            }
+            
+            // 绑定注册链接
+            const registerLink = document.getElementById('registerLink');
+            if (registerLink) {
+                registerLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showAlert('注册功能正在开发中，敬请期待！', 'success');
+                });
+            }
+            
+            // 绑定登录按钮
+            const doLoginBtn = document.getElementById('doLoginBtn');
+            if (doLoginBtn) {
+                doLoginBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    login();
+                });
+            }
+            
+            // 绑定演示数据切换按钮
+            const demoBtn = document.getElementById('demoBtn');
+            if (demoBtn) {
+                demoBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (!isLoggedIn) {
+                        showAlert('切换演示数据功能需要先登录！', 'error');
+                        openModal('loginModal');
+                        return;
+                    }
+                    toggleDemoData();
+                });
+            }
+            
+            // 绑定快速操作按钮
+            const dietBtn = document.getElementById('dietBtn');
+            const exerciseBtn = document.getElementById('exerciseBtn');
+            const weightBtn = document.getElementById('weightBtn');
+            const goalBtn = document.getElementById('goalBtn');
+            
+            if (dietBtn) {
+                dietBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (!isLoggedIn) {
+                        showAlert('请先登录以使用此功能！', 'error');
+                        openModal('loginModal');
+                        return;
+                    }
+                    openModal('dietModal');
+                });
+            }
+            
+            if (exerciseBtn) {
+                exerciseBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (!isLoggedIn) {
+                        showAlert('请先登录以使用此功能！', 'error');
+                        openModal('loginModal');
+                        return;
+                    }
+                    openModal('exerciseModal');
+                });
+            }
+            
+            if (weightBtn) {
+                weightBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (!isLoggedIn) {
+                        showAlert('请先登录以使用此功能！', 'error');
+                        openModal('loginModal');
+                        return;
+                    }
+                    openModal('weightModal');
+                });
+            }
+            
+            if (goalBtn) {
+                goalBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (!isLoggedIn) {
+                        showAlert('请先登录以使用此功能！', 'error');
+                        openModal('loginModal');
+                        return;
+                    }
+                    openModal('goalModal');
+                });
+            }
+            
+            // 绑定关闭按钮
+            const closeButtons = document.querySelectorAll('.modal-close');
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const modalId = this.getAttribute('data-modal');
+                    closeModal(modalId);
+                });
+            });
+            
+            // 绑定添加食物按钮
+            const addFoodBtn = document.getElementById('addFoodBtn');
+            if (addFoodBtn) {
+                addFoodBtn.addEventListener('click', addFoodItem);
+            }
+            
+            // 绑定添加运动按钮
+            const addExerciseBtn = document.getElementById('addExerciseBtn');
+            if (addExerciseBtn) {
+                addExerciseBtn.addEventListener('click', addExerciseItem);
+            }
+            
+            // 绑定保存体重按钮
+            const saveWeightBtn = document.getElementById('saveWeightBtn');
+            if (saveWeightBtn) {
+                saveWeightBtn.addEventListener('click', saveWeightRecord);
+            }
+            
+            // 绑定保存目标按钮
+            const saveGoalBtn = document.getElementById('saveGoalBtn');
+            if (saveGoalBtn) {
+                saveGoalBtn.addEventListener('click', saveGoal);
+            }
+        }
+
+        // 登录功能
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showAlert('请输入用户名和密码！', 'error');
+                return;
+            }
+            
+            // 模拟登录成功
+            currentUser = {
+                username: username,
+                loginTime: new Date().toISOString()
+            };
+            
+            // 保存到localStorage
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            isLoggedIn = true;
+            
+            // 更新界面
+            updateUIForLoggedInUser();
+            
+            // 关闭登录弹窗
+            closeModal('loginModal');
+            
+            // 清空表单
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            showAlert('登录成功！欢迎回来，' + username + '！', 'success');
+        }
+
+        // 退出登录
+        function logout() {
+            // 清除用户信息
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            isLoggedIn = false;
+            
+            // 更新界面
+            updateUIForGuest();
+            
+            showAlert('已成功退出登录！', 'success');
+        }
+
+        // 切换演示数据
+        function toggleDemoData() {
+            const todayCalories = document.getElementById('todayCalories');
+            const todayBurned = document.getElementById('todayBurned');
+            const currentWeight = document.getElementById('currentWeight');
+            const goalProgress = document.getElementById('goalProgress');
+            
+            // 生成随机数据
+            const newCalories = Math.floor(Math.random() * 500) + 1500;
+            const newBurned = Math.floor(Math.random() * 300) + 300;
+            const newWeight = (Math.random() * 5 + 68).toFixed(1);
+            const newProgress = Math.floor(Math.random() * 40) + 50;
+            
+            // 更新显示
+            if (todayCalories) todayCalories.textContent = newCalories;
+            if (todayBurned) todayBurned.textContent = newBurned;
+            if (currentWeight) currentWeight.textContent = newWeight;
+            if (goalProgress) goalProgress.textContent = `${newProgress}%`;
+            
+            showAlert('演示数据已更新！', 'success');
+        }
+
+        // 打开弹窗
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden'; // 防止背景滚动
+            }
+        }
+
+        // 关闭弹窗
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto'; // 恢复背景滚动
+            }
+        }
+
+        // 点击弹窗外部关闭
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // 初始化演示数据
+        function initDemoData() {
+            // 初始化饮食数据
+            const foodItems = [
+                { name: '鸡胸肉', calories: 320, mealType: '午餐' },
+                { name: '苹果', calories: 95, mealType: '加餐' },
+                { name: '米饭', calories: 280, mealType: '晚餐' }
+            ];
+            
+            const foodItemsContainer = document.getElementById('foodItems');
+            if (foodItemsContainer) {
+                foodItemsContainer.innerHTML = foodItems.map(item => `
+                    <div class="food-item">
+                        <div class="food-details">
+                            <strong>${item.name}</strong>
+                            <div>${item.mealType}</div>
+                        </div>
+                        <div class="food-calories">${item.calories} kcal</div>
+                        <div class="food-actions">
+                            <button class="btn-icon"><i class="fas fa-edit"></i></button>
+                            <button class="btn-icon"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // 初始化运动数据
+            const exerciseItems = [
+                { name: '慢跑', duration: 30, calories: 180 },
+                { name: '瑜伽', duration: 45, calories: 135 }
+            ];
+            
+            const exerciseItemsContainer = document.getElementById('exerciseItems');
+            if (exerciseItemsContainer) {
+                exerciseItemsContainer.innerHTML = exerciseItems.map(item => `
+                    <div class="exercise-item">
+                        <div class="exercise-details">
+                            <strong>${item.name}</strong>
+                            <div>${item.duration} 分钟</div>
+                        </div>
+                        <div class="exercise-calories">${item.calories} kcal</div>
+                        <div class="exercise-actions">
+                            <button class="btn-icon"><i class="fas fa-edit"></i></button>
+                            <button class="btn-icon"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // 初始化体重记录
+            const weightHistory = [
+                { date: '2023-10-15', weight: 70.5 },
+                { date: '2023-10-10', weight: 70.8 },
+                { date: '2023-10-05', weight: 71.2 }
+            ];
+            
+            const weightHistoryContainer = document.getElementById('weightHistory');
+            if (weightHistoryContainer) {
+                weightHistoryContainer.innerHTML = weightHistory.map(item => `
+                    <div class="record-item">
+                        <div class="record-header">
+                            <strong>${item.weight} kg</strong>
+                        </div>
+                        <div class="record-details">
+                            <span>${item.date}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // 初始化目标数据
+            const currentGoals = [
+                { type: '体重目标', target: '65 kg', deadline: '2023-12-31', progress: 65 },
+                { type: '运动目标', target: '每周5次运动', deadline: '2023-11-30', progress: 80 }
+            ];
+            
+            const currentGoalsContainer = document.getElementById('currentGoals');
+            if (currentGoalsContainer) {
+                currentGoalsContainer.innerHTML = currentGoals.map(item => `
+                    <div class="record-item">
+                        <div class="record-header">
+                            <strong>${item.type}</strong>
+                            <span class="calorie-badge">${item.progress}%</span>
+                        </div>
+                        <div class="record-details">
+                            <span>目标: ${item.target}</span>
+                            <span>截止: ${item.deadline}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // 添加食物项目
+        function addFoodItem() {
+            const foodName = document.getElementById('foodName').value;
+            const calories = document.getElementById('calories').value;
+            const mealType = document.getElementById('mealType').value;
+            
+            if (!foodName || !calories) {
+                showAlert('请填写完整的食物信息！', 'error');
+                return;
+            }
+            
+            const foodItemsContainer = document.getElementById('foodItems');
+            if (foodItemsContainer) {
+                const newItem = document.createElement('div');
+                newItem.className = 'food-item';
+                newItem.innerHTML = `
+                    <div class="food-details">
+                        <strong>${foodName}</strong>
+                        <div>${mealType}</div>
+                    </div>
+                    <div class="food-calories">${calories} kcal</div>
+                    <div class="food-actions">
+                        <button class="btn-icon"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                
+                foodItemsContainer.appendChild(newItem);
+                
+                // 清空表单
+                document.getElementById('foodName').value = '';
+                document.getElementById('calories').value = '';
+                
+                showAlert('食物记录已添加！', 'success');
+            }
+        }
+
+        // 添加运动项目
+        function addExerciseItem() {
+            const exerciseName = document.getElementById('exerciseName').value;
+            const duration = document.getElementById('duration').value;
+            const caloriesBurned = document.getElementById('caloriesBurned').value;
+            
+            if (!exerciseName || !duration || !caloriesBurned) {
+                showAlert('请填写完整的运动信息！', 'error');
+                return;
+            }
+            
+            const exerciseItemsContainer = document.getElementById('exerciseItems');
+            if (exerciseItemsContainer) {
+                const newItem = document.createElement('div');
+                newItem.className = 'exercise-item';
+                newItem.innerHTML = `
+                    <div class="exercise-details">
+                        <strong>${exerciseName}</strong>
+                        <div>${duration} 分钟</div>
+                    </div>
+                    <div class="exercise-calories">${caloriesBurned} kcal</div>
+                    <div class="exercise-actions">
+                        <button class="btn-icon"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                
+                exerciseItemsContainer.appendChild(newItem);
+                
+                // 清空表单
+                document.getElementById('exerciseName').value = '';
+                document.getElementById('duration').value = '';
+                document.getElementById('caloriesBurned').value = '';
+                
+                showAlert('运动记录已添加！', 'success');
+            }
+        }
+
+        // 保存体重记录
+        function saveWeightRecord() {
+            const weightValue = document.getElementById('weightValue').value;
+            const weightDate = document.getElementById('weightDate').value;
+            
+            if (!weightValue) {
+                showAlert('请输入体重值！', 'error');
+                return;
+            }
+            
+            const weightHistoryContainer = document.getElementById('weightHistory');
+            if (weightHistoryContainer) {
+                const date = weightDate || new Date().toISOString().split('T')[0];
+                
+                const newItem = document.createElement('div');
+                newItem.className = 'record-item';
+                newItem.innerHTML = `
+                    <div class="record-header">
+                        <strong>${weightValue} kg</strong>
+                    </div>
+                    <div class="record-details">
+                        <span>${date}</span>
+                    </div>
+                `;
+                
+                weightHistoryContainer.prepend(newItem);
+                
+                // 清空表单
+                document.getElementById('weightValue').value = '';
+                
+                showAlert('体重记录已保存！', 'success');
+            }
+        }
+
+        // 保存目标
+        function saveGoal() {
+            const goalType = document.getElementById('goalType').value;
+            const goalTarget = document.getElementById('goalTarget').value;
+            const goalDeadline = document.getElementById('goalDeadline').value;
+            
+            if (!goalTarget || !goalDeadline) {
+                showAlert('请填写完整的目标信息！', 'error');
+                return;
+            }
+            
+            const currentGoalsContainer = document.getElementById('currentGoals');
+            if (currentGoalsContainer) {
+                const typeText = {
+                    'weight': '体重目标',
+                    'calorie': '热量目标',
+                    'exercise': '运动目标'
+                }[goalType] || '其他目标';
+                
+                const targetText = goalType === 'weight' ? `${goalTarget} kg` : 
+                                 goalType === 'calorie' ? `${goalTarget} kcal/天` : 
+                                 `${goalTarget}`;
+                
+                const newItem = document.createElement('div');
+                newItem.className = 'record-item';
+                newItem.innerHTML = `
+                    <div class="record-header">
+                        <strong>${typeText}</strong>
+                        <span class="calorie-badge">0%</span>
+                    </div>
+                    <div class="record-details">
+                        <span>目标: ${targetText}</span>
+                        <span>截止: ${goalDeadline}</span>
+                    </div>
+                `;
+                
+                currentGoalsContainer.appendChild(newItem);
+                
+                // 清空表单
+                document.getElementById('goalTarget').value = '';
+                document.getElementById('goalDeadline').value = '';
+                
+                showAlert('目标已保存！', 'success');
+            }
+        }
+
+        // 工具函数：显示提示消息
+        function showAlert(message, type = 'success') {
+            // 创建提示元素
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            // 设置样式
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 1rem;
+                border-radius: 12px;
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+                max-width: 300px;
+            `;
+            
+            // 添加到页面
+            document.body.appendChild(alertDiv);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // 添加动画样式
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+    // 用户状态管理
+    let currentUser = null;
+    let isLoggedIn = false;
+
+    // 页面加载时执行
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('食律随行健康管理系统主页已加载');
+        
+        // 检查用户登录状态
+        checkLoginStatus();
+        
+        // 初始化用户下拉菜单
+        initUserDropdown();
+        
+        // 绑定所有按钮的点击事件
+        bindButtons();
+        
+        // 绑定导航链接点击事件
+        bindNavLinks();
+        
+        // 初始化演示数据
+        initDemoData();
+    });
+
+    // 检查用户登录状态
+     function checkLoginStatus() {
+        // 从localStorage获取用户信息
+        const savedUser = localStorage.getItem('currentUser');
+        const loginStatus = localStorage.getItem('isLoggedIn');
+        
+        if (loginStatus === 'true' && savedUser) {
+            currentUser = JSON.parse(savedUser);
+            isLoggedIn = true;
+            updateUIForLoggedInUser();
+        } else {
+            updateUIForGuest();
+        }
+    }
+
+    // 更新界面为已登录用户
+    function updateUIForLoggedInUser() {
+        const username = localStorage.getItem('username') || currentUser.username || '用户';
+        
+        // 更新用户显示名称
+        document.getElementById('userDisplayName').textContent = username;
+        
+        // 更新下拉菜单
+        const loginBtn = document.getElementById('loginBtn');
+        if (loginBtn) {
+            loginBtn.textContent = '退出登录';
+            loginBtn.id = 'logoutBtn';
+        }
+        
+        // 移除需要登录的标记
+        document.querySelectorAll('.require-login').forEach(element => {
+            element.classList.remove('require-login');
+        });
+        
+        // 显示用户内容，隐藏访客内容
+        const userContent = document.getElementById('userContent');
+        if (userContent) userContent.style.display = 'block';
+        
+        const guestRestriction = document.querySelector('.guest-restriction');
+        if (guestRestriction) guestRestriction.style.display = 'none';
+        
+        const guestFeatures = document.querySelector('.guest-features');
+        if (guestFeatures) guestFeatures.style.display = 'none';
+        
+        const loginPrompt = document.querySelector('.login-prompt');
+        if (loginPrompt) loginPrompt.style.display = 'none';
+        
+        // 更新提示信息
+        const demoNotice = document.querySelector('.demo-notice');
+        if (demoNotice) {
+            demoNotice.innerHTML = '<i class="fas fa-info-circle"></i> 欢迎回来，' + username + '！';
+        }
+    }
+
+    // // 更新界面为访客
+    // function updateUIForGuest() {
+    //     // 设置用户显示为访客
+    //     document.getElementById('userDisplayName').textContent = '访客模式';
+        
+    //     // 更新下拉菜单
+    //     const logoutBtn = document.getElementById('logoutBtn');
+    //     if (logoutBtn) {
+    //         logoutBtn.textContent = '登录/注册';
+    //         logoutBtn.id = 'loginBtn';
+    //     }
+        
+    //     // 隐藏用户内容，显示访客内容
+    //     const userContent = document.getElementById('userContent');
+    //     if (userContent) userContent.style.display = 'none';
+        
+    //     const guestRestriction = document.querySelector('.guest-restriction');
+    //     if (guestRestriction) guestRestriction.style.display = 'block';
+        
+    //     const guestFeatures = document.querySelector('.guest-features');
+    //     if (guestFeatures) guestFeatures.style.display = 'grid';
+        
+    //     const loginPrompt = document.querySelector('.login-prompt');
+    //     if (loginPrompt) loginPrompt.style.display = 'block';
+    // }
+
+    // 退出登录
+    function logout() {
+        // 清除用户信息
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('isLoggedIn');
+        localStorage.removeItem('loginTime');
+        localStorage.removeItem('username');
+        localStorage.removeItem('token');
+        
+        currentUser = null;
+        isLoggedIn = false;
+        
+        // 更新界面
+        updateUIForGuest();
+        
+        showAlert('已成功退出登录！', 'success');
+    }
+
+   
+
+    </script>
 </body>
 </html>
