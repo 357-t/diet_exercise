@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>食物库与减脂菜单 - 食律随行</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <script src="../../../../../../../../Spring%20Boot/diet_exercise/src/main/resources/static/js/food.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://unpkg.com/element-plus/dist/index.full.js"></script>
     <style>
         * {
             margin: 0;
@@ -27,9 +30,9 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
             min-height: 100vh;
             color: var(--dark-color);
+            background: #f5f7fa;
         }
 
         .container {
@@ -213,6 +216,7 @@
             overflow: hidden;
             box-shadow: var(--box-shadow);
             transition: var(--transition);
+            cursor: pointer;
         }
 
         .food-card:hover, .recipe-card:hover {
@@ -277,6 +281,10 @@
             font-size: 0.95rem;
             line-height: 1.5;
             margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .additional-info {
@@ -287,27 +295,12 @@
             color: #666;
         }
 
-        /* 标签样式 */
-        .tags-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
-
-        .tag {
-            background: #e3f2fd;
-            color: #1976d2;
-            padding: 0.3rem 0.7rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-        }
-
         /* 加载状态 */
         .loading {
             text-align: center;
             padding: 3rem;
             color: #666;
+            grid-column: 1 / -1;
         }
 
         .loading-spinner {
@@ -419,132 +412,514 @@
             display: block;
         }
 
-        /* 分页样式 */
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 1rem;
-            margin-top: 2rem;
-            padding: 1rem;
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
         }
 
-        .page-btn {
-            padding: 0.5rem 1rem;
-            border: 1px solid #ddd;
-            background: white;
-            border-radius: var(--border-radius);
+        .modal-content {
+            background: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            width: 80%;
+            border-radius: 15px;
+            max-width: 800px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            float: right;
+            font-size: 28px;
             cursor: pointer;
-            transition: var(--transition);
+            color: #aaa;
         }
-
-        .page-btn:hover:not(:disabled) {
-            background: var(--primary-color);
-            color: white;
-            border-color: var(--primary-color);
+        .close:hover {
+            color: #000;
         }
-
-        .page-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        .page-info {
-            color: #666;
+        .food-detail-img, .recipe-detail-img {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            max-height: 300px;
+            object-fit: cover;
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <!-- 导航栏 -->
-        <nav class="navbar">
-            <div class="nav-brand">
-                <i class="fas fa-heartbeat"></i>
-                食律随行
-            </div>
-            <div class="nav-menu">
-                <a href="../index.html" class="nav-link">首页</a>
-                <a href="food.html" class="nav-link active">食物与食谱</a>
-                <a href="diet.html" class="nav-link">饮食记录</a>
-                <a href="exercise.html" class="nav-link">运动记录</a>
-                <a href="weight.html" class="nav-link">体重记录</a>
-                <a href="goals.html" class="nav-link">目标管理</a>
-                <a href="community.html" class="nav-link">社区</a>
-                
-                <!-- 用户菜单下拉 -->
-                <div class="auth-section">
-                    <div class="user-dropdown">
-                        <span id="userDisplayName" class="user-name dropdown-toggle">用户</span>
-                        <div class="dropdown-menu" id="userDropdownMenu">
-                            <a href="profile.html" class="dropdown-item">个人中心</a>
-                            <a href="#" class="dropdown-item" id="logoutBtn">退出</a>
+    <div id="app">
+        <div class="container">
+            <!-- 导航栏 -->
+            <nav class="navbar">
+                <div class="nav-brand">
+                    <i class="fas fa-heartbeat"></i>
+                    食律随行
+                </div>
+                <div class="nav-menu">
+                    <a href="../index.html" class="nav-link">首页</a>
+                    <a href="food.html" class="nav-link active">食物与食谱</a>
+                    <a href="diet.html" class="nav-link">饮食记录</a>
+                    <a href="exercise.html" class="nav-link">运动记录</a>
+                    <a href="weight.html" class="nav-link">体重记录</a>
+                    <a href="goals.html" class="nav-link">目标管理</a>
+                    <a href="community.html" class="nav-link">社区</a>
+                    
+                    <!-- 用户菜单下拉 -->
+                    <div class="auth-section">
+                        <div class="user-dropdown">
+                            <span id="userDisplayName" class="user-name dropdown-toggle">用户</span>
+                            <div class="dropdown-menu" id="userDropdownMenu">
+                                <a href="profile.html" class="dropdown-item">个人中心</a>
+                                <a href="#" class="dropdown-item" id="logoutBtn">退出</a>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </nav>
+            </nav>
 
-        <!-- 主要内容 -->
-        <div class="main-content">
-            <!-- 页面标题 -->
-            <div class="page-header">
-                <h1>食物与食谱</h1>
-                <p>探索健康食物和减脂食谱，助您达成健康目标</p>
-            </div>
-
-            <!-- 标签页切换 -->
-            <div class="tabs">
-                <div class="tab active" data-tab="food-library">食物库</div>
-                <div class="tab" data-tab="diet-menu">减脂菜单</div>
-            </div>
-
-            <!-- 搜索和筛选区域 -->
-            <div class="search-filter-section">
-                <div class="search-box">
-                    <i class="fas fa-search search-icon"></i>
-                    <input type="text" id="searchInput" placeholder="搜索食物或食谱...">
+            <!-- 主要内容 -->
+            <div class="main-content">
+                <!-- 页面标题 -->
+                <div class="page-header">
+                    <h1>食物与食谱</h1>
+                    <p>探索健康食物和减脂食谱，助您达成健康目标</p>
                 </div>
-                <div class="filter-dropdown" id="categoryFilter">
-                    所有分类
-                </div>
-                <div class="filter-dropdown" id="calorieFilter">
-                    卡路里范围
-                </div>
-            </div>
 
-            <!-- 食物库内容 -->
-            <div class="tab-content active" id="food-library-content">
-                <div class="items-grid" id="foodLibraryGrid">
-                    <div class="loading">
-                        <div class="loading-spinner"></div>
-                        <p>正在加载食物数据...</p>
+                <!-- 标签页切换 -->
+                <div class="tabs">
+                    <div class="tab active" @click="switchTab('foods')">食物库</div>
+                    <div class="tab" @click="switchTab('recipes')">减脂菜单</div>
+                </div>
+
+                <!-- 搜索和筛选区域 -->
+                <div class="search-filter-section">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" v-model="currentSearch" :placeholder="activeTab === 'foods' ? '搜索食物...' : '搜索食谱...'">
+                    </div>
+                    <select class="filter-dropdown" v-model="currentCategoryFilter">
+                        <option value="">所有分类</option>
+                        <option v-if="activeTab === 'foods'" value="主食类">主食类</option>
+                        <option v-if="activeTab === 'foods'" value="蛋白质类">蛋白质类</option>
+                        <option v-if="activeTab === 'foods'" value="蔬菜类">蔬菜类</option>
+                        <option v-if="activeTab === 'foods'" value="水果类">水果类</option>
+                        <option v-if="activeTab === 'foods'" value="乳制品">乳制品</option>
+                        <option v-if="activeTab === 'recipes'" value="早餐">早餐</option>
+                        <option v-if="activeTab === 'recipes'" value="午餐">午餐</option>
+                        <option v-if="activeTab === 'recipes'" value="晚餐">晚餐</option>
+                        <option v-if="activeTab === 'recipes'" value="加餐">加餐</option>
+                    </select>
+                    <select class="filter-dropdown" v-if="activeTab === 'recipes'" v-model="recipeDifficultyFilter">
+                        <option value="">所有难度</option>
+                        <option value="简单">简单</option>
+                        <option value="中等">中等</option>
+                        <option value="困难">困难</option>
+                    </select>
+                </div>
+
+                <!-- 食物库内容 -->
+                <div v-if="activeTab === 'foods'">
+                    <div class="items-grid">
+                        <div class="food-card" v-for="food in filteredFoods" :key="food.id" @click="viewFoodDetail(food.id)">
+                            <img :src="getImageUrl(food.imageUrl) || 'https://via.placeholder.com/300x200?text=食物图片'" 
+                                 :alt="food.name" class="card-image" @error="handleImageError">
+                            <div class="card-content">
+                                <div class="card-title">{{ food.name || '未命名食物' }}</div>
+                                <div class="card-category">{{ food.category || '未分类' }}</div>
+                                <div class="nutrition-info">
+                                    <div class="nutrition-item">
+                                        <div class="nutrition-value">{{ food.calories || 0 }}</div>
+                                        <div class="nutrition-label">热量</div>
+                                    </div>
+                                    <div class="nutrition-item">
+                                        <div class="nutrition-value">{{ food.protein || 0 }}</div>
+                                        <div class="nutrition-label">蛋白质</div>
+                                    </div>
+                                    <div class="nutrition-item">
+                                        <div class="nutrition-value">{{ food.fat || 0 }}</div>
+                                        <div class="nutrition-label">脂肪</div>
+                                    </div>
+                                </div>
+                                <div class="card-description">{{ food.description || '暂无描述' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="filteredFoods.length === 0" class="loading">
+                        {{ loading ? '加载中...' : '暂无食物数据' }}
                     </div>
                 </div>
-                <!-- 分页控件 -->
-                <div class="pagination" id="foodPagination" style="display: none;">
-                    <button class="page-btn" id="foodPrevBtn" disabled>上一页</button>
-                    <span class="page-info" id="foodPageInfo">第 1 页，共 1 页</span>
-                    <button class="page-btn" id="foodNextBtn" disabled>下一页</button>
-                </div>
-            </div>
 
-            <!-- 减脂菜单内容 -->
-            <div class="tab-content" id="diet-menu-content">
-                <div class="items-grid" id="dietMenuGrid">
-                    <div class="loading">
-                        <div class="loading-spinner"></div>
-                        <p>正在加载食谱数据...</p>
+                <!-- 减脂菜单内容 -->
+                <div v-if="activeTab === 'recipes'">
+                    <div class="items-grid">
+                        <div class="recipe-card" v-for="recipe in filteredRecipes" :key="recipe.id" @click="viewRecipeDetail(recipe.id)">
+                            <img :src="getImageUrl(recipe.imageUrl) || 'https://via.placeholder.com/300x200?text=食谱图片'" 
+                                 :alt="recipe.name" class="card-image" @error="handleImageError">
+                            <div class="card-content">
+                                <div class="card-title">{{ recipe.name || '未命名食谱' }}</div>
+                                <div class="card-category">{{ recipe.category || '未分类' }}</div>
+                                <div class="nutrition-info">
+                                    <div class="nutrition-item">
+                                        <div class="nutrition-value">{{ recipe.calories || 0 }}</div>
+                                        <div class="nutrition-label">热量</div>
+                                    </div>
+                                    <div class="nutrition-item">
+                                        <div class="nutrition-value">{{ recipe.protein || 0 }}</div>
+                                        <div class="nutrition-label">蛋白质</div>
+                                    </div>
+                                    <div class="nutrition-item">
+                                        <div class="nutrition-value">{{ recipe.cookingTime || 0 }}</div>
+                                        <div class="nutrition-label">分钟</div>
+                                    </div>
+                                </div>
+                                <div class="card-description">{{ recipe.description || '暂无描述' }}</div>
+                                <div class="additional-info">
+                                    <span>难度: {{ recipe.difficulty || '未知' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="filteredRecipes.length === 0" class="loading">
+                        {{ loading ? '加载中...' : '暂无食谱数据' }}
                     </div>
                 </div>
-                <!-- 分页控件 -->
-                <div class="pagination" id="recipePagination" style="display: none;">
-                    <button class="page-btn" id="recipePrevBtn" disabled>上一页</button>
-                    <span class="page-info" id="recipePageInfo">第 1 页，共 1 页</span>
-                    <button class="page-btn" id="recipeNextBtn" disabled>下一页</button>
+            </div>
+        </div>
+
+        <!-- 食物详情模态框 -->
+        <div id="foodDetailModal" class="modal">
+            <div class="modal-content">
+                <span class="close" @click="closeModal('foodDetailModal')">&times;</span>
+                <div v-if="currentFood">
+                    <img :src="getImageUrl(currentFood.imageUrl) || 'https://via.placeholder.com/300x200?text=食物图片'" 
+                         class="food-detail-img" @error="handleImageError">
+                    <h2>{{ currentFood.name }}</h2>
+                    <p><strong>分类：</strong>{{ currentFood.category || '未分类' }}</p>
+                    <p><strong>描述：</strong>{{ currentFood.description || '暂无描述' }}</p>
+                    <div class="nutrition-info" style="justify-content: start; gap: 2rem; margin: 1rem 0;">
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">{{ currentFood.calories || 0 }}</div>
+                            <div class="nutrition-label">热量 (kcal)</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">{{ currentFood.protein || 0 }}</div>
+                            <div class="nutrition-label">蛋白质 (g)</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">{{ currentFood.carbs || 0 }}</div>
+                            <div class="nutrition-label">碳水 (g)</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">{{ currentFood.fat || 0 }}</div>
+                            <div class="nutrition-label">脂肪 (g)</div>
+                        </div>
+                    </div>
+                    <p v-if="currentFood.fiber"><strong>纤维：</strong>{{ currentFood.fiber }}g</p>
+                    <p v-if="currentFood.sugar"><strong>糖分：</strong>{{ currentFood.sugar }}g</p>
+                    <p v-if="currentFood.sodium"><strong>钠：</strong>{{ currentFood.sodium }}mg</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 食谱详情模态框 -->
+        <div id="recipeDetailModal" class="modal">
+            <div class="modal-content">
+                <span class="close" @click="closeModal('recipeDetailModal')">&times;</span>
+                <div v-if="currentRecipe">
+                    <img :src="getImageUrl(currentRecipe.imageUrl) || 'https://via.placeholder.com/300x200?text=食谱图片'" 
+                         class="recipe-detail-img" @error="handleImageError">
+                    <h2>{{ currentRecipe.name }}</h2>
+                    <p><strong>分类：</strong>{{ currentRecipe.category || '未分类' }}</p>
+                    <p><strong>难度：</strong>{{ currentRecipe.difficulty || '未知' }}</p>
+                    <p><strong>烹饪时间：</strong>{{ currentRecipe.cookingTime || 0 }} 分钟</p>
+                    <p><strong>描述：</strong>{{ currentRecipe.description || '暂无描述' }}</p>
+                    
+                    <div class="nutrition-info" style="justify-content: start; gap: 2rem; margin: 1rem 0;">
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">{{ currentRecipe.calories || 0 }}</div>
+                            <div class="nutrition-label">热量 (kcal)</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">{{ currentRecipe.protein || 0 }}</div>
+                            <div class="nutrition-label">蛋白质 (g)</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">{{ currentRecipe.carbs || 0 }}</div>
+                            <div class="nutrition-label">碳水 (g)</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="nutrition-value">{{ currentRecipe.fat || 0 }}</div>
+                            <div class="nutrition-label">脂肪 (g)</div>
+                        </div>
+                    </div>
+
+                    <h4>食材清单</h4>
+                    <ul>
+                        <li v-for="(ingredient, index) in parsedIngredients" :key="index">{{ ingredient }}</li>
+                    </ul>
+                    
+                    <h4>制作步骤</h4>
+                    <ol>
+                        <li v-for="(step, index) in parsedSteps" :key="index">{{ step }}</li>
+                    </ol>
                 </div>
             </div>
         </div>
     </div>
 
+    <script>
+        const { createApp, ref, computed, onMounted } = Vue;
+        const { ElMessage, ElMessageBox } = ElementPlus;
+
+        createApp({
+            setup() {
+                const activeTab = ref('foods');
+                const loading = ref(false);
+                
+                // 数据
+                const recipes = ref([]);
+                const foods = ref([]);
+                const currentRecipe = ref(null);
+                const currentFood = ref(null);
+                
+                // 搜索和筛选
+                const currentSearch = ref('');
+                const currentCategoryFilter = ref('');
+                const recipeDifficultyFilter = ref('');
+                
+                // API基地址
+                const API_BASE = 'http://localhost:8080/api';
+
+                // 计算属性 - 筛选后的食谱
+                const filteredRecipes = computed(() => {
+                    if (!recipes.value || !Array.isArray(recipes.value)) {
+                        return [];
+                    }
+                    
+                    return recipes.value.filter(recipe => {
+                        if (!recipe) return false;
+                        
+                        const matchesSearch = !currentSearch.value || 
+                            (recipe.name && recipe.name.toLowerCase().includes(currentSearch.value.toLowerCase())) ||
+                            (recipe.description && recipe.description.toLowerCase().includes(currentSearch.value.toLowerCase()));
+                        const matchesCategory = !currentCategoryFilter.value || recipe.category === currentCategoryFilter.value;
+                        const matchesDifficulty = !recipeDifficultyFilter.value || recipe.difficulty === recipeDifficultyFilter.value;
+                        
+                        return matchesSearch && matchesCategory && matchesDifficulty;
+                    });
+                });
+
+                // 计算属性 - 筛选后的食物
+                const filteredFoods = computed(() => {
+                    if (!foods.value || !Array.isArray(foods.value)) {
+                        return [];
+                    }
+                    
+                    return foods.value.filter(food => {
+                        if (!food) return false;
+                        
+                        const matchesSearch = !currentSearch.value || 
+                            (food.name && food.name.toLowerCase().includes(currentSearch.value.toLowerCase())) ||
+                            (food.description && food.description.toLowerCase().includes(currentSearch.value.toLowerCase()));
+                        const matchesCategory = !currentCategoryFilter.value || food.category === currentCategoryFilter.value;
+                        
+                        return matchesSearch && matchesCategory;
+                    });
+                });
+
+                // 解析JSON字段
+                const parsedIngredients = computed(() => {
+                    if (!currentRecipe.value?.ingredients) return ['暂无食材信息'];
+                    try {
+                        const parsed = JSON.parse(currentRecipe.value.ingredients);
+                        return Array.isArray(parsed) && parsed.length > 0 ? parsed : ['暂无食材信息'];
+                    } catch {
+                        const ingredients = currentRecipe.value.ingredients.split('\n').filter(i => i.trim());
+                        return ingredients.length > 0 ? ingredients : ['暂无食材信息'];
+                    }
+                });
+
+                const parsedSteps = computed(() => {
+                    if (!currentRecipe.value?.steps) return ['暂无步骤信息'];
+                    try {
+                        const parsed = JSON.parse(currentRecipe.value.steps);
+                        return Array.isArray(parsed) && parsed.length > 0 ? parsed : ['暂无步骤信息'];
+                    } catch {
+                        const steps = currentRecipe.value.steps.split('\n').filter(s => s.trim());
+                        return steps.length > 0 ? steps : ['暂无步骤信息'];
+                    }
+                });
+
+                // 获取完整图片URL
+                const getImageUrl = (url) => {
+                    if (!url) return '';
+                    if (url.startsWith('http')) return url;
+                    if (url.startsWith('/uploads')) return `http://localhost:8080${url}`;
+                    return `http://localhost:8080/uploads/${url}`;
+                };
+
+                // 处理图片加载错误
+                const handleImageError = (event) => {
+                    event.target.src = 'https://via.placeholder.com/300x200?text=图片加载失败';
+                };
+
+                // 切换标签页
+                const switchTab = (tab) => {
+                    activeTab.value = tab;
+                    // 更新标签页激活状态
+                    document.querySelectorAll('.tab').forEach(tabEl => {
+                        tabEl.classList.remove('active');
+                    });
+                    document.querySelectorAll('.tab')[tab === 'foods' ? 0 : 1].classList.add('active');
+                    
+                    if (tab === 'recipes' && recipes.value.length === 0) {
+                        loadRecipes();
+                    } else if (tab === 'foods' && foods.value.length === 0) {
+                        loadFoods();
+                    }
+                };
+
+                // 打开模态框
+                const openModal = (id) => {
+                    document.getElementById(id).style.display = 'block';
+                };
+
+                // 关闭模态框
+                const closeModal = (id) => {
+                    document.getElementById(id).style.display = 'none';
+                };
+
+                // 加载用户端食谱
+                const loadRecipes = async () => {
+                    loading.value = true;
+                    try {
+                        console.log('正在加载食谱数据...');
+                        const response = await axios.get(`${API_BASE}/user/recipes/list`);
+                        console.log('食谱API响应:', response.data);
+                        
+                        if (response.data && response.data.code === 200) {
+                            recipes.value = response.data.data || [];
+                            console.log('加载到的食谱数据:', recipes.value);
+                        } else {
+                            ElMessage.error(response.data?.msg || '加载失败');
+                            recipes.value = [];
+                        }
+                    } catch (error) {
+                        console.error('加载食谱失败:', error);
+                        ElMessage.error('网络错误：' + error.message);
+                        recipes.value = [];
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                // 加载用户端食物
+                const loadFoods = async () => {
+                    loading.value = true;
+                    try {
+                        console.log('正在加载食物数据...');
+                        const response = await axios.get(`${API_BASE}/user/food/list`);
+                        console.log('食物API响应:', response.data);
+                        
+                        if (response.data && response.data.code === 200) {
+                            foods.value = response.data.data || [];
+                            console.log('加载到的食物数据:', foods.value);
+                        } else {
+                            ElMessage.error(response.data?.msg || '加载失败');
+                            foods.value = [];
+                        }
+                    } catch (error) {
+                        console.error('加载食物失败:', error);
+                        ElMessage.error('网络错误：' + error.message);
+                        foods.value = [];
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                // 查看食谱详情
+                const viewRecipeDetail = async (id) => {
+                    try {
+                        const response = await axios.get(`${API_BASE}/user/recipes/detail/${id}`);
+                        if (response.data && response.data.code === 200) {
+                            currentRecipe.value = response.data.data;
+                            openModal('recipeDetailModal');
+                        } else {
+                            ElMessage.error(response.data?.msg || '加载详情失败');
+                        }
+                    } catch (error) {
+                        ElMessage.error('网络错误：' + error.message);
+                    }
+                };
+
+                // 查看食物详情
+                const viewFoodDetail = async (id) => {
+                    try {
+                        const response = await axios.get(`${API_BASE}/user/food/detail/${id}`);
+                        if (response.data && response.data.code === 200) {
+                            currentFood.value = response.data.data;
+                            openModal('foodDetailModal');
+                        } else {
+                            ElMessage.error(response.data?.msg || '加载详情失败');
+                        }
+                    } catch (error) {
+                        ElMessage.error('网络错误：' + error.message);
+                    }
+                };
+
+                // 初始化加载
+                onMounted(() => {
+                    console.log('用户端页面初始化');
+                    loadFoods();
+                    loadRecipes();
+                    
+                    // 初始化用户下拉菜单
+                    const userDropdown = document.querySelector('.user-dropdown');
+                    const dropdownMenu = document.getElementById('userDropdownMenu');
+                    
+                    if (userDropdown && dropdownMenu) {
+                        userDropdown.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            dropdownMenu.classList.toggle('show');
+                        });
+                        
+                        // 点击其他地方关闭下拉菜单
+                        document.addEventListener('click', () => {
+                            dropdownMenu.classList.remove('show');
+                        });
+                    }
+                });
+
+                return {
+                    activeTab,
+                    loading,
+                    filteredRecipes,
+                    filteredFoods,
+                    currentRecipe,
+                    currentFood,
+                    currentSearch,
+                    currentCategoryFilter,
+                    recipeDifficultyFilter,
+                    parsedIngredients,
+                    parsedSteps,
+                    getImageUrl,
+                    handleImageError,
+                    switchTab,
+                    openModal,
+                    closeModal,
+                    viewRecipeDetail,
+                    viewFoodDetail
+                };
+            }
+        }).use(ElementPlus).mount('#app');
+    </script>
 </body>
 </html>

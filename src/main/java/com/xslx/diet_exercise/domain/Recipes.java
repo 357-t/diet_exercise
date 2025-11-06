@@ -1,52 +1,74 @@
 package com.xslx.diet_exercise.domain;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import java.io.Serializable;
-import java.math.BigDecimal;
-import java.util.Date;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-/**
- * @TableName recipes
- */
-@TableName(value ="recipes")
 @Data
-public class Recipes implements Serializable {
+@TableName("recipes")
+public class Recipes {
     @TableId(type = IdType.AUTO)
     private Long id;
-
     private String name;
-
     private String description;
 
-    private String ingredients;  // 改为String类型，或者使用JSON字段处理
-
-    private String steps;        // 改为String类型
+    // JSON字段存储为String
+    private String ingredients;
+    private String steps;
+    private String tags;
 
     private BigDecimal calories;
-
     private BigDecimal protein;
-
     private BigDecimal carbs;
-
     private BigDecimal fat;
-
     private Integer cookingTime;
-
-    private String difficulty;   // 改为String类型
-
+    private String difficulty;
     private String imageUrl;
+    private String category;
 
-    private String category;     // 改为String类型
-
-    private String tags;         // 改为String类型
-
-    private Date createdAt;
-
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createdAt;
     private Integer status;
-
-    private static final long serialVersionUID = 1L;
 }
+
+
+
+
+
+
+
+
+//package com.xslx.diet_exercise.domain;
+//
+//import com.baomidou.mybatisplus.annotation.*;
+//import lombok.Data;
+//import java.math.BigDecimal;
+//import java.time.LocalDateTime;
+//
+//@Data
+//@TableName("recipes")
+//public class Recipes {
+//    @TableId(type = IdType.AUTO)
+//    private Long id;
+//    private String name;
+//    private String description;
+//
+//    // JSON字段存储为String
+//    private String ingredients;
+//    private String steps;
+//    private String tags;
+//
+//    private BigDecimal calories;
+//    private BigDecimal protein;
+//    private BigDecimal carbs;
+//    private BigDecimal fat;
+//    private Integer cookingTime;
+//    private String difficulty;
+//    private String imageUrl;
+//    private String category;
+//
+//    @TableField(fill = FieldFill.INSERT)
+//    private LocalDateTime createdAt;
+//    private Integer status;
+//}

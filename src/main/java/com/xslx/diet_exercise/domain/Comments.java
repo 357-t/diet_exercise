@@ -11,26 +11,26 @@ import lombok.Data;
 /**
  * @TableName comments
  */
-@TableName(value ="comments")
+
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+
 @Data
-public class Comments implements Serializable {
+@TableName("comments")
+public class Comments {
+    @TableId(type = IdType.AUTO)
     private Long id;
-    private String userName;
     private Long postId;
-
     private Long userId;
-
     private Long parentId;
-
+    private String userName;
     private String content;
-
     private Integer likesCount;
-
-    private Date createdAt;
-
-    private Date updatedAt;
-
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
     private Integer status;
-
-    private static final long serialVersionUID = 1L;
 }
+

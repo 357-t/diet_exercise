@@ -1,4 +1,4 @@
-</html>我需要你按照我组成的代码来获取我的用户个人资料<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -7,6 +7,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        /* 样式保持不变，与之前相同 */
         * {
             margin: 0;
             padding: 0;
@@ -79,7 +80,7 @@
         }
 
         .nav-link:hover,
-            .nav-link.active {
+        .nav-link.active {
             background: var(--primary-color);
             color: white;
         }
@@ -573,34 +574,100 @@
             color: #721c24;
             border: 1px solid #f5c6cb;
         }
-        /* 模态框动画 */
-@keyframes modalFadeIn {
-    from {
-        opacity: 0;
-        transform: scale(0.8);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
+        
+        /* 模态框样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
 
-.modal-content {
-    animation: modalFadeIn 0.3s ease;
-}
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFadeIn 0.3s ease;
+        }
 
-/* 表单样式增强 */
-.form-control:focus {
-    outline: none;
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
-}
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
 
-/* 加载状态 */
-.btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* 表单样式增强 */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        /* 加载指示器 */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
@@ -616,15 +683,14 @@
                 <a href="diet.html" class="nav-link">饮食记录</a>
                 <a href="exercise.html" class="nav-link">运动记录</a>
                 <a href="weight.html" class="nav-link">体重记录</a>
-                <a href="goals.html" class="nav-link">目标管理</a>
-                <a href="community.html" class="nav-link">社区</a>
+                <a href="profile.html" class="nav-link active">个人主页</a>
                 
                 <!-- 用户菜单下拉 -->
                 <div class="user-dropdown">
                     <span id="userDisplayName" class="user-name dropdown-toggle">用户</span>
                     <div class="dropdown-menu" id="userDropdownMenu">
                         <a href="profile.html" class="dropdown-item active">个人主页</a>
-                        <a href="#" class="dropdown-item">账号设置</a>
+                        <a href="#" class="dropdown-item" id="accountSettingsBtn">账号设置</a>
                         <a href="#" class="dropdown-item" id="logoutBtn">退出登录</a>
                     </div>
                 </div>
@@ -658,8 +724,8 @@
                             <div class="stat-label">体重记录</div>
                         </div>
                         <div class="stat-item">
-                            <div class="stat-value" id="completedGoalsCount">0</div>
-                            <div class="stat-label">已完成目标</div>
+                            <div class="stat-value" id="goalWeightValue">0</div>
+                            <div class="stat-label">目标体重(kg)</div>
                         </div>
                     </div>
                 </div>
@@ -676,8 +742,8 @@
                         <i class="fas fa-calendar-alt"></i>
                     </div>
                     <div class="stat-info">
-                        <h3 id="streakDays">0</h3>
-                        <p>连续记录天数</p>
+                        <h3 id="totalCaloriesConsumed">0</h3>
+                        <p>饮食总热量(kcal)</p>
                     </div>
                 </div>
                 <div class="stat-card">
@@ -685,8 +751,8 @@
                         <i class="fas fa-clipboard-list"></i>
                     </div>
                     <div class="stat-info">
-                        <h3 id="totalRecords">0</h3>
-                        <p>总记录数</p>
+                        <h3 id="goalWeightDisplay">0</h3>
+                        <p>目标体重(kg)</p>
                     </div>
                 </div>
                 <div class="stat-card">
@@ -694,8 +760,8 @@
                         <i class="fas fa-burn"></i>
                     </div>
                     <div class="stat-info">
-                        <h3 id="totalCalories">0</h3>
-                        <p>总消耗热量 (kcal)</p>
+                        <h3 id="totalCaloriesBurned">0</h3>
+                        <p>运动消耗(kcal)</p>
                     </div>
                 </div>
                 <div class="stat-card">
@@ -795,7 +861,7 @@
                     <div class="content-section">
                         <div class="section-header">
                             <h2><i class="fas fa-bullseye"></i> 进行中的目标</h2>
-                            <a href="goals.html" style="color: var(--primary-color); text-decoration: none; font-size: 0.875rem;">管理</a>
+                            <a href="weight.html" style="color: var(--primary-color); text-decoration: none; font-size: 0.875rem;">管理</a>
                         </div>
                         <div class="goal-list" id="activeGoals">
                             <!-- 动态加载目标 -->
@@ -817,8 +883,8 @@
     </div>
 
     <script>
-        // API基础URL - 根据您的实际后端地址修改
-        const API_BASE_URL = 'http://localhost:8080/api';
+        // API基础URL
+        const API_BASE_URL = 'http://localhost:8080';
         
         // 全局变量
         let currentUser = null;
@@ -868,8 +934,15 @@
         // 处理API响应
         async function handleResponse(response) {
             if (!response.ok) {
-                const error = await response.text();
-                throw new Error(error || '网络请求失败');
+                const errorText = await response.text();
+                let errorMessage = '网络请求失败';
+                try {
+                    const errorData = JSON.parse(errorText);
+                    errorMessage = errorData.msg || errorMessage;
+                } catch (e) {
+                    errorMessage = errorText || `HTTP错误: ${response.status}`;
+                }
+                throw new Error(errorMessage);
             }
             return response.json();
         }
@@ -903,33 +976,14 @@
             }
         }
 
-        // 通用PUT请求
-        async function apiPut(endpoint, data) {
-            try {
-                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-                    method: 'PUT',
-                    headers: getHeaders(),
-                    body: JSON.stringify(data),
-                });
-                return await handleResponse(response);
-            } catch (error) {
-                console.error('PUT请求失败:', error);
-                throw error;
+        // 获取当前用户ID
+        function getCurrentUserId() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                const user = JSON.parse(savedUser);
+                return user.id || 1;
             }
-        }
-
-        // 通用DELETE请求
-        async function apiDelete(endpoint) {
-            try {
-                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-                    method: 'DELETE',
-                    headers: getHeaders(),
-                });
-                return await handleResponse(response);
-            } catch (error) {
-                console.error('DELETE请求失败:', error);
-                throw error;
-            }
+            return 1;
         }
 
         // 检查用户登录状态
@@ -959,7 +1013,6 @@
             // 更新个人资料
             document.getElementById('userName').textContent = username;
             document.getElementById('userAvatar').textContent = username.charAt(0);
-            document.getElementById('userBio').textContent = `${username} | 健康生活爱好者`;
             
             console.log('用户已登录:', username);
         }
@@ -1004,292 +1057,12 @@
                 });
             }
             
-           // 在 bindButtons() 函数中修改编辑资料按钮的点击事件
-const editProfileBtn = document.getElementById('editProfileBtn');
-if (editProfileBtn) {
-    editProfileBtn.addEventListener('click', function() {
-        openEditProfileModal();
-    });
-}
-
-// 打开编辑资料模态框
-function openEditProfileModal() {
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    if (!currentUser || !currentUser.id) {
-        showAlert('请先登录', 'error');
-        return;
-    }
-
-    // 创建模态框
-    const modal = document.createElement('div');
-    modal.className = 'modal';
-    modal.style.cssText = `
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0,0,0,0.5);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 10000;
-    `;
-
-    modal.innerHTML = `
-        <div class="modal-content" style="
-            background: white;
-            padding: 2rem;
-            border-radius: var(--border-radius);
-            box-shadow: var(--box-shadow);
-            max-width: 500px;
-            width: 90%;
-            max-height: 90vh;
-            overflow-y: auto;
-        ">
-            <div class="modal-header" style="
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 1.5rem;
-                padding-bottom: 1rem;
-                border-bottom: 1px solid #eee;
-            ">
-                <h2 style="margin: 0; color: var(--dark-color);">
-                    <i class="fas fa-edit"></i> 编辑资料
-                </h2>
-                <button class="close-btn" style="
-                    background: none;
-                    border: none;
-                    font-size: 1.5rem;
-                    cursor: pointer;
-                    color: #666;
-                ">&times;</button>
-            </div>
-            
-            <form id="editProfileForm">
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">手机号</label>
-                    <input type="tel" id="editPhone" class="form-control" 
-                           placeholder="请输入手机号" style="
-                        width: 100%;
-                        padding: 0.75rem;
-                        border: 1px solid #ddd;
-                        border-radius: var(--border-radius);
-                        font-size: 1rem;
-                    ">
-                </div>
-                
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">邮箱</label>
-                    <input type="email" id="editEmail" class="form-control" 
-                           placeholder="请输入邮箱" style="
-                        width: 100%;
-                        padding: 0.75rem;
-                        border: 1px solid #ddd;
-                        border-radius: var(--border-radius);
-                        font-size: 1rem;
-                    ">
-                </div>
-                
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">性别</label>
-                    <select id="editGender" class="form-control" style="
-                        width: 100%;
-                        padding: 0.75rem;
-                        border: 1px solid #ddd;
-                        border-radius: var(--border-radius);
-                        font-size: 1rem;
-                    ">
-                        <option value="">请选择性别</option>
-                        <option value="1">男</option>
-                        <option value="2">女</option>
-                        <option value="0">其他</option>
-                    </select>
-                </div>
-                
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">出生日期</label>
-                    <input type="date" id="editBirthDate" class="form-control" style="
-                        width: 100%;
-                        padding: 0.75rem;
-                        border: 1px solid #ddd;
-                        border-radius: var(--border-radius);
-                        font-size: 1rem;
-                    ">
-                </div>
-                
-                <div class="form-group" style="margin-bottom: 1rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">身高 (cm)</label>
-                    <input type="number" id="editHeight" class="form-control" 
-                           placeholder="请输入身高" step="0.1" style="
-                        width: 100%;
-                        padding: 0.75rem;
-                        border: 1px solid #ddd;
-                        border-radius: var(--border-radius);
-                        font-size: 1rem;
-                    ">
-                </div>
-                
-                <div class="form-group" style="margin-bottom: 1.5rem;">
-                    <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">个人简介</label>
-                    <textarea id="editBio" class="form-control" 
-                              placeholder="介绍一下自己..." rows="3" style="
-                        width: 100%;
-                        padding: 0.75rem;
-                        border: 1px solid #ddd;
-                        border-radius: var(--border-radius);
-                        font-size: 1rem;
-                        resize: vertical;
-                    "></textarea>
-                </div>
-                
-                <div class="form-actions" style="display: flex; gap: 1rem;">
-                    <button type="button" class="btn btn-outline" id="cancelEditBtn" style="flex: 1;">
-                        取消
-                    </button>
-                    <button type="submit" class="btn" id="saveProfileBtn" style="flex: 1;">
-                        保存
-                    </button>
-                </div>
-            </form>
-        </div>
-    `;
-
-    document.body.appendChild(modal);
-
-    // 加载当前用户资料
-    loadCurrentUserProfile();
-
-    // 绑定事件
-    const closeBtn = modal.querySelector('.close-btn');
-    const cancelBtn = modal.querySelector('#cancelEditBtn');
-    const form = modal.querySelector('#editProfileForm');
-
-    closeBtn.addEventListener('click', () => modal.remove());
-    cancelBtn.addEventListener('click', () => modal.remove());
-    
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        saveProfile();
-    });
-
-    // 点击模态框外部关闭
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-            modal.remove();
-        }
-    });
-}
-
-// 加载当前用户资料
-async function loadCurrentUserProfile() {
-    try {
-        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        if (!currentUser || !currentUser.id) {
-            return;
-        }
-
-        // 调用API获取用户资料
-        const response = await apiGet(`/v1/users/profile/${currentUser.id}`);
-        
-        if (response.code === 200) {
-            const userData = response.data;
-            
-            // 填充表单
-            document.getElementById('editPhone').value = userData.phone || '';
-            document.getElementById('editEmail').value = userData.email || '';
-            document.getElementById('editGender').value = userData.gender || '';
-            
-            if (userData.birthDate) {
-                const birthDate = new Date(userData.birthDate);
-                document.getElementById('editBirthDate').value = birthDate.toISOString().split('T')[0];
-            }
-            
-            document.getElementById('editHeight').value = userData.height || '';
-            document.getElementById('editBio').value = userData.bio || '';
-        } else {
-            throw new Error(response.msg || '获取用户资料失败');
-        }
-    } catch (error) {
-        console.error('加载用户资料失败:', error);
-        showAlert('加载用户资料失败', 'error');
-    }
-}
-
-// 保存资料
-async function saveProfile() {
-    try {
-        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        if (!currentUser || !currentUser.id) {
-            showAlert('请先登录', 'error');
-            return;
-        }
-
-        const saveBtn = document.getElementById('saveProfileBtn');
-        const originalText = saveBtn.textContent;
-        saveBtn.disabled = true;
-        saveBtn.textContent = '保存中...';
-
-        const profileData = {
-            id: currentUser.id,
-            phone: document.getElementById('editPhone').value.trim(),
-            email: document.getElementById('editEmail').value.trim(),
-            gender: document.getElementById('editGender').value ? parseInt(document.getElementById('editGender').value) : null,
-            birthDate: document.getElementById('editBirthDate').value ? new Date(document.getElementById('editBirthDate').value) : null,
-            height: document.getElementById('editHeight').value ? parseFloat(document.getElementById('editHeight').value) : null,
-            bio: document.getElementById('editBio').value.trim()
-        };
-
-        // 调用API更新资料
-        const response = await apiPut('/v1/users/profile', profileData);
-        
-        if (response.code === 200) {
-            showAlert('资料更新成功！', 'success');
-            
-            // 更新本地存储的用户信息
-            const updatedUser = { ...currentUser, ...profileData };
-            localStorage.setItem('currentUser', JSON.stringify(updatedUser));
-            
-            // 关闭模态框
-            document.querySelector('.modal').remove();
-            
-            // 更新页面显示
-            updateProfileDisplay(updatedUser);
-        } else {
-            throw new Error(response.msg || '更新失败');
-        }
-    } catch (error) {
-        console.error('保存资料失败:', error);
-        showAlert(`保存失败: ${error.message}`, 'error');
-    } finally {
-        const saveBtn = document.getElementById('saveProfileBtn');
-        if (saveBtn) {
-            saveBtn.disabled = false;
-            saveBtn.textContent = '保存';
-        }
-    }
-}
-
-            // 更新页面显示
-            function updateProfileDisplay(userData) {
-                // 更新头像显示
-                const userAvatar = document.getElementById('userAvatar');
-                if (userAvatar) {
-                    userAvatar.textContent = userData.username ? userData.username.charAt(0) : '?';
-                }
-                
-                // 更新用户名显示
-                const userName = document.getElementById('userName');
-                if (userName) {
-                    userName.textContent = userData.username || '用户';
-                }
-                
-                // 更新个人简介
-                const userBio = document.getElementById('userBio');
-                if (userBio) {
-                    userBio.textContent = userData.bio || `${userData.username || '用户'} | 健康生活爱好者`;
-                }
+            // 绑定编辑资料按钮
+            const editProfileBtn = document.getElementById('editProfileBtn');
+            if (editProfileBtn) {
+                editProfileBtn.addEventListener('click', function() {
+                    openEditProfileModal();
+                });
             }
             
             // 绑定快速记录按钮
@@ -1308,6 +1081,15 @@ async function saveProfile() {
                     loadWeightTrend(parseInt(this.value));
                 });
             }
+            
+            // 绑定账号设置按钮
+            const accountSettingsBtn = document.getElementById('accountSettingsBtn');
+            if (accountSettingsBtn) {
+                accountSettingsBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showAlert('账号设置功能正在开发中', 'success');
+                });
+            }
         }
 
         // 加载统计数据
@@ -1315,78 +1097,161 @@ async function saveProfile() {
             try {
                 const currentUser = JSON.parse(localStorage.getItem('currentUser'));
                 if (!currentUser || !currentUser.id) {
-                    console.log('用户未登录，使用演示数据');
-                    initDemoData();
+                    console.log('用户未登录，无法获取数据');
                     return;
                 }
 
-                // 使用模拟数据，因为实际API可能还未实现
-                const demoData = getMockStatistics();
+                const userId = getCurrentUserId();
                 
-                // 更新统计数字
-                document.getElementById('dietRecordsCount').textContent = demoData.dietCount || 0;
-                document.getElementById('exerciseRecordsCount').textContent = demoData.exerciseCount || 0;
-                document.getElementById('weightRecordsCount').textContent = demoData.weightCount || 0;
-                document.getElementById('completedGoalsCount').textContent = demoData.goalsCount || 0;
-                
-                // 计算总记录数
-                const totalRecords = (demoData.dietCount || 0) + (demoData.exerciseCount || 0) + (demoData.weightCount || 0);
-                document.getElementById('totalRecords').textContent = totalRecords;
-                
-                // 运动统计
-                document.getElementById('totalCalories').textContent = demoData.totalCalories || 0;
-                document.getElementById('exerciseStreak').textContent = demoData.consecutiveDays || 0;
-                document.getElementById('streakDays').textContent = demoData.recordDays || 0;
-                
-                // 社区统计
-                document.getElementById('userPostsCount').textContent = demoData.postsCount || 0;
-                document.getElementById('userCommentsCount').textContent = demoData.commentsCount || 0;
-                document.getElementById('userLikesCount').textContent = demoData.likesReceived || 0;
-                document.getElementById('userLikesGiven').textContent = demoData.likesGiven || 0;
+                // 并行加载所有数据
+                await Promise.all([
+                    loadDietStats(userId),
+                    loadExerciseStats(userId),
+                    loadWeightStats(userId)
+                ]);
                 
             } catch (error) {
                 console.error('加载统计数据失败:', error);
-                initDemoData();
+                showAlert('加载统计数据失败', 'error');
             }
         }
 
-        // 加载体重和健康数据
-        async function loadWeightData() {
+        // 加载饮食统计数据
+        async function loadDietStats(userId) {
             try {
-                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-                if (!currentUser || !currentUser.id) {
-                    return;
+                const response = await apiGet(`/api/diet/records/${userId}`);
+                
+                if (response.code === 200 && response.data) {
+                    const dietRecords = response.data;
+                    document.getElementById('dietRecordsCount').textContent = dietRecords.length;
+                    
+                    // 计算总热量
+                    const totalCalories = dietRecords.reduce((sum, record) => {
+                        return sum + (record.calories || 0);
+                    }, 0);
+                    document.getElementById('totalCaloriesConsumed').textContent = Math.round(totalCalories);
                 }
-
-                // 使用模拟数据
-                const demoData = getMockWeightData();
-                
-                document.getElementById('currentWeight').textContent = `${demoData.currentWeight || '--'} kg`;
-                document.getElementById('currentBMI').textContent = demoData.currentBMI || '--';
-                document.getElementById('goalWeight').textContent = `${demoData.goalWeight || '--'} kg`;
-                
-                // 更新健康状态
-                const healthStatus = document.getElementById('healthStatus');
-                healthStatus.textContent = demoData.healthStatus || '--';
-                healthStatus.className = 'health-indicator';
-                
-                if (demoData.healthStatus === '正常') {
-                    healthStatus.classList.add('health-normal');
-                } else if (demoData.healthStatus === '超重') {
-                    healthStatus.classList.add('health-overweight');
-                } else if (demoData.healthStatus === '偏瘦') {
-                    healthStatus.classList.add('health-underweight');
-                } else if (demoData.healthStatus === '肥胖') {
-                    healthStatus.classList.add('health-obese');
-                }
-                
-                // 更新体重趋势图表
-                if (demoData.weightTrend && weightTrendChart) {
-                    updateWeightChart(demoData.weightTrend);
-                }
-                
             } catch (error) {
-                console.error('加载体重数据失败:', error);
+                console.error('获取饮食数据失败:', error);
+                document.getElementById('dietRecordsCount').textContent = '0';
+                document.getElementById('totalCaloriesConsumed').textContent = '0';
+            }
+        }
+
+        // 加载运动统计数据
+        async function loadExerciseStats(userId) {
+            try {
+                // 获取运动记录
+                const response = await apiGet(`/api/exercise-records/user/${userId}`);
+                
+                if (response.code === 200 && response.data) {
+                    const exerciseRecords = response.data;
+                    document.getElementById('exerciseRecordsCount').textContent = exerciseRecords.length;
+                    
+                    // 计算总消耗热量
+                    const totalCaloriesBurned = exerciseRecords.reduce((sum, record) => {
+                        return sum + (record.caloriesBurned || 0);
+                    }, 0);
+                    document.getElementById('totalCaloriesBurned').textContent = Math.round(totalCaloriesBurned);
+                    
+                    // 计算连续运动天数 - 使用新的计算方法
+                    const currentStreak = calculateCurrentStreak(exerciseRecords);
+                    document.getElementById('exerciseStreak').textContent = currentStreak;
+                }
+            } catch (error) {
+                console.error('获取运动数据失败:', error);
+                document.getElementById('exerciseRecordsCount').textContent = '0';
+                document.getElementById('totalCaloriesBurned').textContent = '0';
+                document.getElementById('exerciseStreak').textContent = '0';
+            }
+        }
+
+        // 计算连续运动天数 - 使用新的逻辑
+        function calculateCurrentStreak(exerciseRecords) {
+            if (!exerciseRecords || exerciseRecords.length === 0) {
+                return 0;
+            }
+            
+            // 提取运动日期并去重
+            const exerciseDates = [...new Set(exerciseRecords.map(record => {
+                return record.recordDate;
+            }))].sort(); // 按日期排序
+            
+            // 计算连续天数（与运动记录页面相同的逻辑）
+            const uniqueDates = [...new Set(exerciseRecords.map(record => record.recordDate))];
+            return uniqueDates.length;
+        }
+
+        // 加载体重统计数据
+        async function loadWeightStats(userId) {
+            try {
+                // 获取体重记录
+                const recordsResponse = await fetch(`${API_BASE_URL}/api/weight/records`, {
+                    method: 'GET',
+                    headers: {
+                        'userId': userId.toString()
+                    }
+                });
+                
+                const recordsResult = await recordsResponse.json();
+                
+                if (recordsResult.code === 200 && recordsResult.data) {
+                    const weightRecords = recordsResult.data;
+                    document.getElementById('weightRecordsCount').textContent = weightRecords.length;
+                }
+                
+                // 获取体重统计信息
+                const statsResponse = await fetch(`${API_BASE_URL}/api/weight/stats`, {
+                    method: 'GET',
+                    headers: {
+                        'userId': userId.toString()
+                    }
+                });
+                
+                const statsResult = await statsResponse.json();
+                
+                if (statsResult.code === 200 && statsResult.data) {
+                    const weightStats = statsResult.data;
+                    
+                    // 更新体重和健康数据
+                    if (weightStats.currentWeight !== undefined && weightStats.currentWeight !== null) {
+                        document.getElementById('currentWeight').textContent = `${weightStats.currentWeight} kg`;
+                    }
+                    
+                    if (weightStats.currentBMI !== undefined && weightStats.currentBMI !== null) {
+                        document.getElementById('currentBMI').textContent = weightStats.currentBMI;
+                    }
+                    
+                    if (weightStats.goalWeight !== undefined && weightStats.goalWeight !== null) {
+                        document.getElementById('goalWeight').textContent = `${weightStats.goalWeight} kg`;
+                        document.getElementById('goalWeightValue').textContent = weightStats.goalWeight;
+                        document.getElementById('goalWeightDisplay').textContent = weightStats.goalWeight;
+                    }
+                    
+                    // 更新健康状态
+                    const healthStatus = document.getElementById('healthStatus');
+                    if (weightStats.currentBMI) {
+                        const bmi = parseFloat(weightStats.currentBMI);
+                        if (bmi < 18.5) {
+                            healthStatus.textContent = '偏瘦';
+                            healthStatus.className = 'health-indicator health-underweight';
+                        } else if (bmi < 24) {
+                            healthStatus.textContent = '正常';
+                            healthStatus.className = 'health-indicator health-normal';
+                        } else if (bmi < 28) {
+                            healthStatus.textContent = '超重';
+                            healthStatus.className = 'health-indicator health-overweight';
+                        } else {
+                            healthStatus.textContent = '肥胖';
+                            healthStatus.className = 'health-indicator health-obese';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('获取体重数据失败:', error);
+                document.getElementById('weightRecordsCount').textContent = '0';
+                document.getElementById('goalWeightValue').textContent = '0';
+                document.getElementById('goalWeightDisplay').textContent = '0';
             }
         }
 
@@ -1395,20 +1260,82 @@ async function saveProfile() {
             try {
                 const currentUser = JSON.parse(localStorage.getItem('currentUser'));
                 if (!currentUser || !currentUser.id) {
-                    // 使用演示数据
-                    const demoActivities = getMockActivities();
-                    renderActivities(demoActivities);
                     return;
                 }
 
-                // 使用模拟数据
-                const demoActivities = getMockActivities();
-                renderActivities(demoActivities);
+                const userId = getCurrentUserId();
+                const activities = [];
+                
+                // 获取最近饮食记录
+                try {
+                    const dietResponse = await apiGet(`/api/diet/records/${userId}`);
+                    if (dietResponse.code === 200 && dietResponse.data) {
+                        const recentDiet = dietResponse.data
+                            .slice(-3) // 取最近3条
+                            .map(record => ({
+                                type: 'diet',
+                                title: '记录了饮食',
+                                description: `${record.foodName} - ${record.calories} kcal`,
+                                time: record.createdAt || record.recordDate
+                            }));
+                        activities.push(...recentDiet);
+                    }
+                } catch (error) {
+                    console.error('获取饮食活动失败:', error);
+                }
+                
+                // 获取最近运动记录
+                try {
+                    const exerciseResponse = await apiGet(`/api/exercise-records/user/${userId}`);
+                    if (exerciseResponse.code === 200 && exerciseResponse.data) {
+                        const recentExercise = exerciseResponse.data
+                            .slice(-3) // 取最近3条
+                            .map(record => ({
+                                type: 'exercise',
+                                title: '完成了运动',
+                                description: `${record.exerciseName} - ${record.caloriesBurned} kcal`,
+                                time: record.createdAt || record.recordDate
+                            }));
+                        activities.push(...recentExercise);
+                    }
+                } catch (error) {
+                    console.error('获取运动活动失败:', error);
+                }
+                
+                // 获取最近体重记录
+                try {
+                    const weightResponse = await fetch(`${API_BASE_URL}/api/weight/records`, {
+                        method: 'GET',
+                        headers: {
+                            'userId': userId.toString()
+                        }
+                    });
+                    
+                    const weightResult = await weightResponse.json();
+                    if (weightResult.code === 200 && weightResult.data) {
+                        const recentWeight = weightResult.data
+                            .slice(-2) // 取最近2条
+                            .map(record => ({
+                                type: 'weight',
+                                title: '记录了体重',
+                                description: `${record.weight} kg - BMI: ${record.bmi || '--'}`,
+                                time: record.createdAt || record.recordDate
+                            }));
+                        activities.push(...recentWeight);
+                    }
+                } catch (error) {
+                    console.error('获取体重活动失败:', error);
+                }
+                
+                // 按时间排序并取前5条
+                activities.sort((a, b) => new Date(b.time) - new Date(a.time));
+                const recentActivities = activities.slice(0, 5);
+                
+                renderActivities(recentActivities);
                 
             } catch (error) {
                 console.error('加载最近活动失败:', error);
-                const demoActivities = getMockActivities();
-                renderActivities(demoActivities);
+                renderActivities([]);
             }
         }
 
@@ -1440,20 +1367,76 @@ async function saveProfile() {
             try {
                 const currentUser = JSON.parse(localStorage.getItem('currentUser'));
                 if (!currentUser || !currentUser.id) {
-                    // 使用演示数据
-                    const demoGoals = getMockGoals();
-                    renderGoals(demoGoals);
                     return;
                 }
 
-                // 使用模拟数据
-                const demoGoals = getMockGoals();
-                renderGoals(demoGoals);
+                const userId = getCurrentUserId();
                 
+                // 获取体重统计数据来计算目标进度
+                const statsResponse = await fetch(`${API_BASE_URL}/api/weight/stats`, {
+                    method: 'GET',
+                    headers: {
+                        'userId': userId.toString()
+                    }
+                });
+                
+                const statsResult = await statsResponse.json();
+                
+                if (statsResult.code === 200 && statsResult.data) {
+                    const weightStats = statsResult.data;
+                    const goals = [];
+                    
+                    // 体重目标
+                    if (weightStats.currentWeight && weightStats.goalWeight) {
+                        const currentWeight = parseFloat(weightStats.currentWeight);
+                        const goalWeight = parseFloat(weightStats.goalWeight);
+                        
+                        let progress = 0;
+                        if (goalWeight < currentWeight) {
+                            // 减重目标
+                            const startWeight = weightStats.maxWeight || currentWeight;
+                            const totalChange = startWeight - goalWeight;
+                            const currentChange = startWeight - currentWeight;
+                            progress = totalChange > 0 ? Math.min(100, (currentChange / totalChange) * 100) : 0;
+                        } else {
+                            // 增重目标
+                            const startWeight = weightStats.minWeight || currentWeight;
+                            const totalChange = goalWeight - startWeight;
+                            const currentChange = currentWeight - startWeight;
+                            progress = totalChange > 0 ? Math.min(100, (currentChange / totalChange) * 100) : 0;
+                        }
+                        
+                        goals.push({
+                            title: '体重目标',
+                            progress: Math.round(progress)
+                        });
+                    }
+                    
+                    // BMI目标（如果BMI正常，则显示保持目标）
+                    if (weightStats.currentBMI) {
+                        const currentBMI = parseFloat(weightStats.currentBMI);
+                        let bmiGoal = '保持健康BMI';
+                        let bmiProgress = 50; // 默认50%
+                        
+                        if (currentBMI < 18.5) {
+                            bmiGoal = '增加体重至正常BMI';
+                            bmiProgress = Math.min(100, (currentBMI / 18.5) * 100);
+                        } else if (currentBMI > 24) {
+                            bmiGoal = '减少体重至正常BMI';
+                            bmiProgress = Math.min(100, (28 - currentBMI) / (28 - 24) * 100);
+                        }
+                        
+                        goals.push({
+                            title: bmiGoal,
+                            progress: Math.round(bmiProgress)
+                        });
+                    }
+                    
+                    renderGoals(goals);
+                }
             } catch (error) {
                 console.error('加载目标数据失败:', error);
-                const demoGoals = getMockGoals();
-                renderGoals(demoGoals);
+                renderGoals([]);
             }
         }
 
@@ -1487,11 +1470,18 @@ async function saveProfile() {
                     return;
                 }
 
-                // 使用模拟数据
-                const demoData = getMockWeightTrend(days);
+                const userId = getCurrentUserId();
+                const response = await fetch(`${API_BASE_URL}/api/weight/trend?days=${days}`, {
+                    method: 'GET',
+                    headers: {
+                        'userId': userId.toString()
+                    }
+                });
                 
-                if (demoData && weightTrendChart) {
-                    updateWeightChart(demoData);
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    updateWeightChart(result.data);
                 }
                 
             } catch (error) {
@@ -1535,7 +1525,7 @@ async function saveProfile() {
                 data: {
                     labels: ['有氧运动', '力量训练', '柔韧性', '其他'],
                     datasets: [{
-                        data: [40, 30, 20, 10],
+                        data: [0, 0, 0, 0],
                         backgroundColor: [
                             '#4CAF50',
                             '#2196F3',
@@ -1556,15 +1546,72 @@ async function saveProfile() {
             });
             
             // 加载初始数据
-            loadWeightData();
+            loadWeightTrend(30); // 默认加载30天数据
+            loadExerciseChartData(); // 加载运动图表数据
+        }
+
+        // 加载运动图表数据
+        async function loadExerciseChartData() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    return;
+                }
+
+                const userId = getCurrentUserId();
+                const response = await apiGet(`/api/exercise-records/user/${userId}`);
+                
+                if (response.code === 200 && response.data) {
+                    const exerciseRecords = response.data;
+                    
+                    // 按运动类型分类
+                    const categories = {
+                        '有氧运动': 0,
+                        '力量训练': 0,
+                        '柔韧性': 0,
+                        '其他': 0
+                    };
+                    
+                    exerciseRecords.forEach(record => {
+                        // 根据运动名称简单分类（实际项目中应该有更好的分类方式）
+                        const name = record.exerciseName || '';
+                        if (name.includes('跑') || name.includes('游泳') || name.includes('骑行')) {
+                            categories['有氧运动']++;
+                        } else if (name.includes('力量') || name.includes('举重') || name.includes('深蹲')) {
+                            categories['力量训练']++;
+                        } else if (name.includes('瑜伽') || name.includes('拉伸')) {
+                            categories['柔韧性']++;
+                        } else {
+                            categories['其他']++;
+                        }
+                    });
+                    
+                    // 更新图表
+                    exerciseChart.data.datasets[0].data = [
+                        categories['有氧运动'],
+                        categories['力量训练'],
+                        categories['柔韧性'],
+                        categories['其他']
+                    ];
+                    exerciseChart.update();
+                }
+            } catch (error) {
+                console.error('加载运动图表数据失败:', error);
+            }
         }
 
         // 更新体重图表
         function updateWeightChart(trendData) {
-            if (!weightTrendChart) return;
+            if (!weightTrendChart || !trendData) return;
             
-            weightTrendChart.data.labels = trendData.dates || [];
-            weightTrendChart.data.datasets[0].data = trendData.weights || [];
+            // 确保trendData是数组
+            const dataArray = Array.isArray(trendData) ? trendData : [];
+            
+            weightTrendChart.data.labels = dataArray.map(item => {
+                const date = new Date(item.recordDate);
+                return `${date.getMonth() + 1}/${date.getDate()}`;
+            });
+            weightTrendChart.data.datasets[0].data = dataArray.map(item => item.weight);
             weightTrendChart.update();
         }
 
@@ -1573,11 +1620,7 @@ async function saveProfile() {
             const icons = {
                 'diet': 'fas fa-utensils',
                 'exercise': 'fas fa-running',
-                'weight': 'fas fa-weight',
-                'post': 'fas fa-edit',
-                'comment': 'fas fa-comment',
-                'like': 'fas fa-heart',
-                'goal': 'fas fa-bullseye'
+                'weight': 'fas fa-weight'
             };
             
             return icons[type] || 'fas fa-circle';
@@ -1585,6 +1628,8 @@ async function saveProfile() {
 
         // 格式化时间
         function formatTime(timestamp) {
+            if (!timestamp) return '未知时间';
+            
             const now = new Date();
             const time = new Date(timestamp);
             const diff = now - time;
@@ -1671,124 +1716,196 @@ async function saveProfile() {
         `;
         document.head.appendChild(style);
 
-        // 模拟数据函数
-        function getMockStatistics() {
-            return {
-                dietCount: 156,
-                exerciseCount: 89,
-                weightCount: 42,
-                goalsCount: 12,
-                totalCalories: 24560,
-                consecutiveDays: 28,
-                recordDays: 85,
-                postsCount: 23,
-                commentsCount: 45,
-                likesReceived: 156,
-                likesGiven: 89
-            };
-        }
-
-        function getMockWeightData() {
-            return {
-                currentWeight: 70.2,
-                currentBMI: 22.1,
-                goalWeight: 65.0,
-                healthStatus: '正常',
-                weightTrend: {
-                    dates: ['10-01', '10-02', '10-03', '10-04', '10-05', '10-06', '10-07'],
-                    weights: [71.5, 71.2, 70.8, 70.5, 70.3, 70.2, 70.2]
-                }
-            };
-        }
-
-        function getMockActivities() {
-            return [
-                {
-                    type: 'diet',
-                    title: '记录了午餐',
-                    description: '鸡胸肉沙拉 + 全麦面包，热量 420 kcal',
-                    time: new Date(Date.now() - 2 * 60 * 60 * 1000) // 2小时前
-                },
-                {
-                    type: 'exercise',
-                    title: '完成了晨跑',
-                    description: '慢跑 5公里，时长 35分钟，消耗 320 kcal',
-                    time: new Date(Date.now() - 8 * 60 * 60 * 1000) // 8小时前
-                },
-                {
-                    type: 'weight',
-                    title: '记录了体重',
-                    description: '当前体重 70.2 kg，较上周下降 0.5 kg',
-                    time: new Date(Date.now() - 24 * 60 * 60 * 1000) // 1天前
-                },
-                {
-                    type: 'goal',
-                    title: '达成了新目标',
-                    description: '完成每周运动目标，连续运动超过21天',
-                    time: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) // 2天前
-                }
-            ];
-        }
-
-        function getMockGoals() {
-            return [
-                {
-                    title: '体重目标',
-                    progress: 65
-                },
-                {
-                    title: '每周运动目标',
-                    progress: 80
-                },
-                {
-                    title: '每日饮水量',
-                    progress: 45
-                }
-            ];
-        }
-
-        function getMockWeightTrend(days) {
-            const dates = [];
-            const weights = [];
-            
-            for (let i = days - 1; i >= 0; i--) {
-                const date = new Date();
-                date.setDate(date.getDate() - i);
-                dates.push(`${date.getMonth() + 1}-${date.getDate()}`);
+        // 编辑资料模态框（简化版）
+       // 编辑资料模态框
+function openEditProfileModal() {
+    // 创建模态框
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑个人资料</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="editProfileForm">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="editUsername" class="form-control" disabled>
+                </div>
                 
-                // 模拟体重数据，从71.5逐渐下降到70.2
-                const weight = 71.5 - (i * (71.5 - 70.2) / (days - 1));
-                weights.push(Math.round(weight * 10) / 10);
+                <div class="form-group">
+                    <label>手机号</label>
+                    <input type="tel" id="editPhone" class="form-control" placeholder="请输入手机号">
+                </div>
+                
+                <div class="form-group">
+                    <label>邮箱</label>
+                    <input type="email" id="editEmail" class="form-control" placeholder="请输入邮箱">
+                </div>
+                
+                <div class="form-group">
+                    <label>性别</label>
+                    <select id="editGender" class="form-control">
+                        <option value="0">未知</option>
+                        <option value="1">男</option>
+                        <option value="2">女</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>出生日期</label>
+                    <input type="date" id="editBirthDate" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label>身高 (cm)</label>
+                    <input type="number" id="editHeight" class="form-control" placeholder="请输入身高" step="0.1" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label>个人简介</label>
+                    <textarea id="editBio" class="form-control" rows="4" placeholder="介绍一下你自己..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-outline" id="cancelEditBtn">取消</button>
+                    <button type="submit" class="btn" id="saveProfileBtn">保存修改</button>
+                </div>
+            </form>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // 加载当前用户数据
+    loadCurrentUserData();
+    
+    // 绑定事件
+    bindModalEvents(modal);
+}
+
+// 加载当前用户数据到表单
+function loadCurrentUserData() {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) return;
+    
+    // 获取用户详细信息
+    const userId = getCurrentUserId();
+    
+    fetch(`${API_BASE_URL}/api/v1/users/profile/${userId}`, {
+        method: 'GET',
+        headers: getHeaders()
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.code === 200) {
+            const userData = result.data;
+            
+            // 填充表单数据
+            document.getElementById('editUsername').value = userData.username || '';
+            document.getElementById('editPhone').value = userData.phone || '';
+            document.getElementById('editEmail').value = userData.email || '';
+            document.getElementById('editGender').value = userData.gender || 0;
+            
+            // 处理日期格式
+            if (userData.birthDate) {
+                const birthDate = new Date(userData.birthDate);
+                document.getElementById('editBirthDate').value = birthDate.toISOString().split('T')[0];
             }
             
-            return { dates, weights };
+            document.getElementById('editHeight').value = userData.height || '';
+            document.getElementById('editBio').value = userData.bio || '';
         }
+    })
+    .catch(error => {
+        console.error('获取用户数据失败:', error);
+        showAlert('获取用户数据失败', 'error');
+    });
+}
 
-        // 初始化演示数据
-        function initDemoData() {
-            const demoStats = getMockStatistics();
-            
-            // 更新统计数字
-            document.getElementById('dietRecordsCount').textContent = demoStats.dietCount || 0;
-            document.getElementById('exerciseRecordsCount').textContent = demoStats.exerciseCount || 0;
-            document.getElementById('weightRecordsCount').textContent = demoStats.weightCount || 0;
-            document.getElementById('completedGoalsCount').textContent = demoStats.goalsCount || 0;
-            
-            // 计算总记录数
-            const totalRecords = (demoStats.dietCount || 0) + (demoStats.exerciseCount || 0) + (demoStats.weightCount || 0);
-            document.getElementById('totalRecords').textContent = totalRecords;
-            
-            // 运动统计
-            document.getElementById('totalCalories').textContent = demoStats.totalCalories || 0;
-            document.getElementById('exerciseStreak').textContent = demoStats.consecutiveDays || 0;
-            document.getElementById('streakDays').textContent = demoStats.recordDays || 0;
-            
-            // 社区统计
-            document.getElementById('userPostsCount').textContent = demoStats.postsCount || 0;
-            document.getElementById('userCommentsCount').textContent = demoStats.commentsCount || 0;
-            document.getElementById('userLikesCount').textContent = demoStats.likesReceived || 0;
-            document.getElementById('userLikesGiven').textContent = demoStats.likesGiven || 0;
+// 绑定模态框事件
+function bindModalEvents(modal) {
+    // 关闭按钮
+    const closeBtn = modal.querySelector('.close-btn');
+    const cancelBtn = modal.querySelector('#cancelEditBtn');
+    
+    const closeModal = () => {
+        document.body.removeChild(modal);
+    };
+    
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+    
+    // 点击模态框外部关闭
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeModal();
         }
+    });
+    
+    // 表单提交
+    const form = modal.querySelector('#editProfileForm');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await saveProfileData(modal);
+    });
+}
+
+// 保存资料数据
+async function saveProfileData(modal) {
+    const saveBtn = modal.querySelector('#saveProfileBtn');
+    const originalText = saveBtn.textContent;
+    
+    try {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<span class="loading-spinner"></span> 保存中...';
+        
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        const userId = getCurrentUserId();
+        
+        const formData = {
+            id: userId,
+            phone: document.getElementById('editPhone').value,
+            email: document.getElementById('editEmail').value,
+            gender: parseInt(document.getElementById('editGender').value),
+            birthDate: document.getElementById('editBirthDate').value ? new Date(document.getElementById('editBirthDate').value) : null,
+            height: document.getElementById('editHeight').value ? parseFloat(document.getElementById('editHeight').value) : null,
+            bio: document.getElementById('editBio').value
+        };
+        
+        const response = await fetch(`${API_BASE_URL}/api/v1/users/profile`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        
+        if (result.code === 200) {
+            showAlert('资料更新成功', 'success');
+            
+            // 更新本地存储的用户信息
+            if (currentUser) {
+                const updatedUser = { ...currentUser, ...result.data };
+                localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+            }
+            
+            // 关闭模态框并刷新页面数据
+            document.body.removeChild(modal);
+            loadStatistics(); // 重新加载统计数据
+        } else {
+            throw new Error(result.message || '更新失败');
+        }
+        
+    } catch (error) {
+        console.error('保存资料失败:', error);
+        showAlert('保存失败: ' + error.message, 'error');
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = originalText;
+    }
+}
     </script>
 </body>
 </html>

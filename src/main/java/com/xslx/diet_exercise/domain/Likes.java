@@ -5,24 +5,23 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.Date;
 import lombok.Data;
 
 /**
  * @TableName likes
  */
-@TableName(value ="likes")
+
+
 @Data
-public class Likes implements Serializable {
+@TableName("likes")
+public class Likes {
+    @TableId(type = IdType.AUTO)
     private Long id;
-
     private Long userId;
-
     private Long postId;
-
     private Long commentId;
-
-    private Date createdAt;
-
-    private static final long serialVersionUID = 1L;
+    private LocalDateTime createdAt;
 }
+

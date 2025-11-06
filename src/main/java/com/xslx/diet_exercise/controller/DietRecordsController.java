@@ -47,7 +47,23 @@ public class DietRecordsController {
             return Result.error("系统异常，添加失败");
         }
     }
-
+// 在 DietRecordsController.java 中添加这个方法
+    /**
+     * 获取单个饮食记录
+     */
+    @GetMapping("/record/{id}")
+    public Result<DietRecords> getDietRecord(@PathVariable Long id) {
+        try {
+            DietRecords record = dietRecordsService.getById(id);
+            if (record == null) {
+                return Result.fail("记录不存在");
+            }
+            return Result.success(record);
+        } catch (Exception e) {
+            log.error("获取饮食记录异常: {}", e.getMessage());
+            return Result.error("系统异常，获取失败");
+        }
+    }
     /**
      * 更新饮食记录
      */

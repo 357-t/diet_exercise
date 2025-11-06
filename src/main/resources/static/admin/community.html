@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社区管理 - 食律随行</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* 基础样式 */
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --danger-color: #f44336;
+            --dark-color: #343a40;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+            --sidebar-width: 250px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fb;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        /* 侧边栏样式 */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            box-shadow: var(--box-shadow);
+            height: 100vh;
+            position: fixed;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            color: var(--dark-color);
+            text-decoration: none;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .menu-item.active {
+            color: var(--primary-color);
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* 主内容区域样式 */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 1.5rem;
+        }
+
+        .topbar {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1rem 1.5rem;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: #f5f7fb;
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            width: 300px;
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            margin-left: 10px;
+            width: 100%;
+            outline: none;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 15px;
+            font-weight: bold;
+        }
+
+        /* 数据卡片和表格样式 */
+        .data-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th, .data-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table th {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .data-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        /* 状态标签样式 */
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* 按钮样式 */
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--dark-color);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            margin: 0 0.25rem;
+        }
+
+        .btn-icon:hover {
+            color: var(--primary-color);
+        }
+
+        /* 加载状态样式 */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        /* 标签页样式 */
+        .tab-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-buttons {
+            display: flex;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 1rem;
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            transition: var(--transition);
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 图片相关样式 */
+        .image-gallery {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .image-item {
+            width: 150px;
+            height: 150px;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            border: 1px solid #eee;
+        }
+        
+        .image-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .image-modal-content {
+            max-width: 90%;
+            max-height: 90%;
+        }
+        
+        .image-modal-content img {
+            width: 100%;
+            height: auto;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+        
+        .close-image-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        
+        .no-images {
+            color: #666;
+            font-style: italic;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: #f5f7fb;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar-header h2 span, .menu-item span {
+                display: none;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+            .search-bar {
+                width: 200px;
+            }
+            .image-item {
+                width: 100px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-heartbeat"></i> <span>食律随行</span></h2>
+        </div>
+        <div class="sidebar-menu">
+            <a href="useradmin.html" class="menu-item">
+                <i class="fas fa-users"></i>
+                <span>用户管理</span>
+            </a>
+            <a href="food.html" class="menu-item">
+                <i class="fas fa-apple-alt"></i>
+                <span>食物库管理</span>
+            </a>
+            <a href="community.html" class="menu-item active">
+                <i class="fas fa-comments"></i>
+                <span>社区管理</span>
+            </a>
+            <a href="recipe.html" class="menu-item">
+                <i class="fas fa-utensils"></i>
+                <span>食谱管理</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="main-content">
+        <!-- 顶部导航栏 -->
+        <div class="topbar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="搜索帖子或评论..." id="searchKeyword">
+            </div>
+            <div class="user-info">
+                <div>
+                    <strong>管理员</strong>
+                    <div style="font-size: 0.875rem; color: #666;">系统管理员</div>
+                </div>
+                <div class="user-avatar">管</div>
+            </div>
+        </div>
+
+        <!-- 社区管理页面 -->
+        <div class="page-content active">
+            <div class="section-header">
+                <h1>社区管理</h1>
+            </div>
+
+            <!-- 标签页 -->
+            <div class="tab-container">
+                <div class="tab-buttons">
+                    <button class="tab-button active" data-tab="posts">帖子管理</button>
+                    <button class="tab-button" data-tab="comments">评论管理</button>
+                </div>
+
+                <!-- 帖子管理 -->
+                <div class="tab-content active" id="posts-tab">
+                    <div class="data-card">
+                        <div class="section-header">
+                            <h3>帖子列表</h3>
+                            <div>
+                                <input type="text" id="postTitleFilter" placeholder="按标题搜索" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; margin-right: 10px;">
+                                <input type="text" id="postAuthorFilter" placeholder="按作者搜索" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; margin-right: 10px;">
+                                <select id="postStatusFilter">
+                                    <option value="">全部状态</option>
+                                    <option value="1">正常</option>
+                                    <option value="0">禁用</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="postsTableContainer">
+                            <div id="postsLoading" class="loading">
+                                <i class="fas fa-spinner fa-spin"></i> 加载中...
+                            </div>
+                            <table id="postsTable" class="data-table" style="display: none;">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>标题</th>
+                                        <th>作者</th>
+                                        <th>分类</th>
+                                        <th>点赞数</th>
+                                        <th>评论数</th>
+                                        <th>状态</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="postsTableBody"></tbody>
+                            </table>
+                            <div id="postsEmpty" class="loading" style="display: none;">暂无数据</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 评论管理 -->
+                <div class="tab-content" id="comments-tab">
+                    <div class="data-card">
+                        <div class="section-header">
+                            <h3>评论列表</h3>
+                            <div>
+                                <input type="text" id="commentContentFilter" placeholder="按内容搜索" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; margin-right: 10px;">
+                                <input type="text" id="commentUserFilter" placeholder="按用户名搜索" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; margin-right: 10px;">
+                                <select id="commentStatusFilter">
+                                    <option value="">全部状态</option>
+                                    <option value="1">正常</option>
+                                    <option value="0">禁用</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="commentsTableContainer">
+                            <div id="commentsLoading" class="loading">
+                                <i class="fas fa-spinner fa-spin"></i> 加载中...
+                            </div>
+                            <table id="commentsTable" class="data-table" style="display: none;">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>内容</th>
+                                        <th>作者</th>
+                                        <th>帖子ID</th>
+                                        <th>点赞数</th>
+                                        <th>状态</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="commentsTableBody"></tbody>
+                            </table>
+                            <div id="commentsEmpty" class="loading" style="display: none;">暂无数据</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帖子详情模态框 -->
+    <div id="postDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>帖子详情</h2>
+                <button class="close-modal" id="closePostModal">&times;</button>
+            </div>
+            <div id="postDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- 评论详情模态框 -->
+    <div id="commentDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>评论详情</h2>
+                <button class="close-modal" id="closeCommentModal">&times;</button>
+            </div>
+            <div id="commentDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- 图片查看模态框 -->
+    <div id="imageModal" class="image-modal">
+        <button class="close-image-modal" id="closeImageModal">&times;</button>
+        <div class="image-modal-content">
+            <img id="modalImage" src="" alt="帖子图片">
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let posts = []; // 存储帖子数据
+        let comments = []; // 存储评论数据
+        const API_BASE = 'http://localhost:8080'; // API基础地址
+
+        // DOM加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载完成，开始初始化...');
+            initTabs(); // 初始化标签页
+            initSearch(); // 初始化搜索功能
+            initFilters(); // 初始化过滤器
+            initModals(); // 初始化模态框
+            initImageModal(); // 初始化图片模态框
+            loadPosts(); // 加载帖子数据
+        });
+
+        // 初始化标签页切换功能
+        function initTabs() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // 移除所有标签页的active类
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                    
+                    // 添加当前标签页的active类
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    
+                    // 根据标签页加载数据
+                    if (tabId === 'posts') {
+                        loadPosts();
+                    } else {
+                        loadComments();
+                    }
+                });
+            });
+        }
+
+        // 初始化搜索功能
+        function initSearch() {
+            const searchInput = document.getElementById('searchKeyword');
+            
+            searchInput.addEventListener('input', function() {
+                const activeTab = document.querySelector('.tab-button.active').getAttribute('data-tab');
+                if (activeTab === 'posts') {
+                    loadPosts();
+                } else {
+                    loadComments();
+                }
+            });
+        }
+
+        // 初始化过滤器
+        function initFilters() {
+            document.getElementById('postTitleFilter').addEventListener('input', loadPosts);
+            document.getElementById('postAuthorFilter').addEventListener('input', loadPosts);
+            document.getElementById('postStatusFilter').addEventListener('change', loadPosts);
+            
+            document.getElementById('commentContentFilter').addEventListener('input', loadComments);
+            document.getElementById('commentUserFilter').addEventListener('input', loadComments);
+            document.getElementById('commentStatusFilter').addEventListener('change', loadComments);
+        }
+
+        // 初始化模态框
+        function initModals() {
+            // 关闭模态框事件
+            document.getElementById('closePostModal').addEventListener('click', () => {
+                document.getElementById('postDetailModal').style.display = 'none';
+            });
+            
+            document.getElementById('closeCommentModal').addEventListener('click', () => {
+                document.getElementById('commentDetailModal').style.display = 'none';
+            });
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', (event) => {
+                if (event.target === document.getElementById('postDetailModal')) {
+                    document.getElementById('postDetailModal').style.display = 'none';
+                }
+                if (event.target === document.getElementById('commentDetailModal')) {
+                    document.getElementById('commentDetailModal').style.display = 'none';
+                }
+            });
+        }
+
+        // 初始化图片模态框
+        function initImageModal() {
+            const imageModal = document.getElementById('imageModal');
+            const closeImageModal = document.getElementById('closeImageModal');
+            const modalImage = document.getElementById('modalImage');
+            
+            closeImageModal.addEventListener('click', () => {
+                imageModal.style.display = 'none';
+            });
+            
+            window.addEventListener('click', (event) => {
+                if (event.target === imageModal) {
+                    imageModal.style.display = 'none';
+                }
+            });
+        }
+
+        // 加载帖子列表
+        async function loadPosts() {
+            const loadingElement = document.getElementById('postsLoading');
+            const tableElement = document.getElementById('postsTable');
+            const emptyElement = document.getElementById('postsEmpty');
+            
+            // 显示加载状态
+            loadingElement.style.display = 'block';
+            tableElement.style.display = 'none';
+            emptyElement.style.display = 'none';
+            
+            try {
+                // 构建请求参数
+                const params = new URLSearchParams({
+                    page: '1',
+                    size: '100'
+                });
+                
+                const titleFilter = document.getElementById('postTitleFilter').value;
+                const authorFilter = document.getElementById('postAuthorFilter').value;
+                const statusFilter = document.getElementById('postStatusFilter').value;
+                const searchKeyword = document.getElementById('searchKeyword').value;
+                
+                if (titleFilter) params.append('title', titleFilter);
+                if (authorFilter) params.append('author', authorFilter);
+                if (statusFilter) params.append('status', statusFilter);
+                if (searchKeyword) params.append('title', searchKeyword);
+                
+                console.log('请求帖子URL:', `${API_BASE}/admin/community/posts?${params}`);
+                
+                // 发送API请求
+                const response = await fetch(`${API_BASE}/admin/community/posts?${params}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status} ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    if (data.data && data.data.records) {
+                        posts = data.data.records;
+                    } else if (data.data && Array.isArray(data.data)) {
+                        posts = data.data;
+                    } else {
+                        posts = [];
+                    }
+                    renderPostsTable();
+                } else {
+                    console.error('API返回错误码:', data.code, '消息:', data.msg);
+                    posts = [];
+                    renderPostsTable();
+                }
+            } catch (error) {
+                console.error('加载帖子列表失败:', error);
+                alert('加载帖子失败: ' + error.message);
+                posts = [];
+                renderPostsTable();
+            } finally {
+                loadingElement.style.display = 'none';
+            }
+        }
+
+        // 渲染帖子表格
+        function renderPostsTable() {
+            const tableBody = document.getElementById('postsTableBody');
+            const tableElement = document.getElementById('postsTable');
+            const emptyElement = document.getElementById('postsEmpty');
+            
+            tableBody.innerHTML = '';
+            
+            if (posts.length === 0) {
+                tableElement.style.display = 'none';
+                emptyElement.style.display = 'block';
+                return;
+            }
+            
+            tableElement.style.display = 'table';
+            emptyElement.style.display = 'none';
+            
+            // 为每个帖子创建表格行
+            posts.forEach(post => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${post.id}</td>
+                    <td>${post.title || '无标题'}</td>
+                    <td>${post.userName || '用户'}</td>
+                    <td>${post.category || '无分类'}</td>
+                    <td>${post.likesCount || 0}</td>
+                    <td>${post.commentsCount || 0}</td>
+                    <td>
+                        <span class="status-badge ${post.status === 1 ? 'status-active' : 'status-inactive'}">
+                            ${post.status === 1 ? '正常' : '禁用'}
+                        </span>
+                    </td>
+                    <td>${formatDate(post.createdAt)}</td>
+                    <td>
+                        <button class="btn-icon" onclick="viewPostDetail(${post.id})" title="查看">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon" onclick="togglePostStatus(${post.id})" title="${post.status === 1 ? '禁用' : '启用'}">
+                            <i class="${post.status === 1 ? 'fas fa-ban' : 'fas fa-check'}"></i>
+                        </button>
+                        <button class="btn-icon" onclick="deletePost(${post.id})" title="删除">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 加载评论列表
+        async function loadComments() {
+            const loadingElement = document.getElementById('commentsLoading');
+            const tableElement = document.getElementById('commentsTable');
+            const emptyElement = document.getElementById('commentsEmpty');
+            
+            loadingElement.style.display = 'block';
+            tableElement.style.display = 'none';
+            emptyElement.style.display = 'none';
+            
+            try {
+                const params = new URLSearchParams({
+                    page: '1',
+                    size: '100'
+                });
+                
+                const contentFilter = document.getElementById('commentContentFilter').value;
+                const userFilter = document.getElementById('commentUserFilter').value;
+                const statusFilter = document.getElementById('commentStatusFilter').value;
+                const searchKeyword = document.getElementById('searchKeyword').value;
+                
+                if (contentFilter) params.append('content', contentFilter);
+                if (userFilter) params.append('username', userFilter);
+                if (statusFilter) params.append('status', statusFilter);
+                if (searchKeyword) params.append('content', searchKeyword);
+                
+                console.log('请求评论URL:', `${API_BASE}/admin/community/comments?${params}`);
+                
+                const response = await fetch(`${API_BASE}/admin/community/comments?${params}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status} ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    if (data.data && data.data.records) {
+                        comments = data.data.records;
+                    } else if (data.data && Array.isArray(data.data)) {
+                        comments = data.data;
+                    } else {
+                        comments = [];
+                    }
+                    renderCommentsTable();
+                } else {
+                    console.error('API返回错误码:', data.code, '消息:', data.msg);
+                    comments = [];
+                    renderCommentsTable();
+                }
+            } catch (error) {
+                console.error('加载评论列表失败:', error);
+                alert('加载评论失败: ' + error.message);
+                comments = [];
+                renderCommentsTable();
+            } finally {
+                loadingElement.style.display = 'none';
+            }
+        }
+
+        // 渲染评论表格
+        function renderCommentsTable() {
+            const tableBody = document.getElementById('commentsTableBody');
+            const tableElement = document.getElementById('commentsTable');
+            const emptyElement = document.getElementById('commentsEmpty');
+            
+            tableBody.innerHTML = '';
+            
+            if (comments.length === 0) {
+                tableElement.style.display = 'none';
+                emptyElement.style.display = 'block';
+                return;
+            }
+            
+            tableElement.style.display = 'table';
+            emptyElement.style.display = 'none';
+            
+            // 为每个评论创建表格行
+            comments.forEach(comment => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${comment.id}</td>
+                    <td>${comment.content || '无内容'}</td>
+                    <td>${comment.userName || '用户'}</td>
+                    <td>${comment.postId}</td>
+                    <td>${comment.likesCount || 0}</td>
+                    <td>
+                        <span class="status-badge ${comment.status === 1 ? 'status-active' : 'status-inactive'}">
+                            ${comment.status === 1 ? '正常' : '禁用'}
+                        </span>
+                    </td>
+                    <td>${formatDate(comment.createdAt)}</td>
+                    <td>
+                        <button class="btn-icon" onclick="viewCommentDetail(${comment.id})" title="查看">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon" onclick="toggleCommentStatus(${comment.id})" title="${comment.status === 1 ? '禁用' : '启用'}">
+                            <i class="${comment.status === 1 ? 'fas fa-ban' : 'fas fa-check'}"></i>
+                        </button>
+                        <button class="btn-icon" onclick="deleteComment(${comment.id})" title="删除">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 查看帖子详情
+        async function viewPostDetail(postId) {
+            try {
+                // 从本地数据中查找帖子
+                const post = posts.find(p => p.id === postId);
+                if (!post) {
+                    alert('找不到该帖子');
+                    return;
+                }
+                
+                const modal = document.getElementById('postDetailModal');
+                const content = document.getElementById('postDetailContent');
+                
+                // 处理图片
+                let imagesHtml = '';
+                if (post.images && post.images.trim() !== '') {
+                    let images = [];
+                    try {
+                        const trimmed = post.images.trim();
+                        if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+                            images = JSON.parse(trimmed);
+                        } else if (trimmed.includes(',')) {
+                            images = trimmed.split(',').map(img => img.trim()).filter(img => img && img !== 'null');
+                        } else if (trimmed) {
+                            images = [trimmed];
+                        }
+                    } catch (error) {
+                        console.error('解析图片数据失败:', error);
+                        images = [];
+                    }
+                    
+                    if (images.length > 0) {
+                        imagesHtml = `
+                            <div class="form-group">
+                                <label class="form-label">图片</label>
+                                <div class="image-gallery">
+                                    ${images.map((url, index) => {
+                                        let imageUrl = String(url).trim();
+                                        if (imageUrl.startsWith('/uploads/')) {
+                                            imageUrl = `http://localhost:8080${imageUrl}`;
+                                        } else if (!imageUrl.startsWith('http') && imageUrl.startsWith('/')) {
+                                            imageUrl = `http://localhost:8080${imageUrl}`;
+                                        }
+                                        
+                                        const timestamp = new Date().getTime();
+                                        const finalUrl = imageUrl + (imageUrl.includes('?') ? '&' : '?') + 't=' + timestamp;
+                                        
+                                        return `
+                                            <div class="image-item" onclick="viewImage('${finalUrl}')">
+                                                <img src="${finalUrl}" 
+                                                     alt="帖子图片 ${index + 1}" 
+                                                     onerror="handleAdminImageError(this)">
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        imagesHtml = `
+                            <div class="form-group">
+                                <label class="form-label">图片</label>
+                                <div class="no-images">暂无图片</div>
+                            </div>
+                        `;
+                    }
+                } else {
+                    imagesHtml = `
+                        <div class="form-group">
+                            <label class="form-label">图片</label>
+                            <div class="no-images">暂无图片</div>
+                        </div>
+                    `;
+                }
+                
+                // 填充帖子详情内容
+                content.innerHTML = `
+                    <div class="form-group">
+                        <label class="form-label">标题</label>
+                        <div class="form-control">${post.title || '无标题'}</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">内容</label>
+                        <div class="form-control" style="min-height: 100px;">${post.content || '无内容'}</div>
+                    </div>
+                    ${imagesHtml}
+                    <div class="form-group">
+                        <label class="form-label">作者</label>
+                        <div class="form-control">${post.userName || '用户'}</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">分类</label>
+                        <div class="form-control">${post.category || '无分类'}</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">统计信息</label>
+                        <div style="display: flex; gap: 1rem;">
+                            <div style="flex: 1;">
+                                <div class="form-control">点赞数: ${post.likesCount || 0}</div>
+                            </div>
+                            <div style="flex: 1;">
+                                <div class="form-control">评论数: ${post.commentsCount || 0}</div>
+                            </div>
+                            <div style="flex: 1;">
+                                <div class="form-control">浏览数: ${post.viewsCount || 0}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">状态</label>
+                        <div class="form-control">
+                            <span class="status-badge ${post.status === 1 ? 'status-active' : 'status-inactive'}">
+                                ${post.status === 1 ? '正常' : '禁用'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">创建时间</label>
+                        <div class="form-control">${formatDate(post.createdAt)}</div>
+                    </div>
+                `;
+                
+                modal.style.display = 'flex';
+            } catch (error) {
+                console.error('获取帖子详情失败:', error);
+                alert('获取帖子详情失败: ' + error.message);
+            }
+        }
+
+        // 查看评论详情
+        function viewCommentDetail(commentId) {
+            const comment = comments.find(c => c.id === commentId);
+            if (!comment) {
+                alert('找不到该评论');
+                return;
+            }
+            
+            const modal = document.getElementById('commentDetailModal');
+            const content = document.getElementById('commentDetailContent');
+            
+            // 填充评论详情内容
+            content.innerHTML = `
+                <div class="form-group">
+                    <label class="form-label">内容</label>
+                    <div class="form-control" style="min-height: 100px;">${comment.content || '无内容'}</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">作者</label>
+                    <div class="form-control">${comment.userName || '用户'}</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">帖子ID</label>
+                    <div class="form-control">${comment.postId}</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">点赞数</label>
+                    <div class="form-control">${comment.likesCount || 0}</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">状态</label>
+                    <div class="form-control">
+                        <span class="status-badge ${comment.status === 1 ? 'status-active' : 'status-inactive'}">
+                            ${comment.status === 1 ? '正常' : '禁用'}
+                        </span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">创建时间</label>
+                    <div class="form-control">${formatDate(comment.createdAt)}</div>
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+
+        // 查看大图
+        function viewImage(imageUrl) {
+            const imageModal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            
+            modalImage.src = imageUrl;
+            imageModal.style.display = 'flex';
+        }
+
+        // 切换帖子状态
+        async function togglePostStatus(postId) {
+            try {
+                const post = posts.find(p => p.id === postId);
+                if (!post) {
+                    alert('找不到该帖子');
+                    return;
+                }
+                
+                const newStatus = post.status === 1 ? 0 : 1;
+                const action = newStatus === 1 ? '启用' : '禁用';
+                
+                if (!confirm(`确定要${action}这个帖子吗？`)) return;
+                
+                // 修正URL：使用查询参数传递status
+                const response = await fetch(`${API_BASE}/admin/community/posts/${postId}/status?status=${newStatus}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    // 更新本地数据状态
+                    post.status = newStatus;
+                    // 重新渲染表格以反映状态变化
+                    renderPostsTable();
+                    alert('状态更新成功');
+                } else {
+                    alert('状态更新失败: ' + data.msg);
+                }
+            } catch (error) {
+                console.error('切换帖子状态失败:', error);
+                alert('状态更新失败，请检查网络连接');
+            }
+        }
+
+        // 切换评论状态
+        async function toggleCommentStatus(commentId) {
+            try {
+                const comment = comments.find(c => c.id === commentId);
+                if (!comment) {
+                    alert('找不到该评论');
+                    return;
+                }
+                
+                const newStatus = comment.status === 1 ? 0 : 1;
+                const action = newStatus === 1 ? '启用' : '禁用';
+                
+                if (!confirm(`确定要${action}这个评论吗？`)) return;
+                
+                // 修正URL：使用查询参数传递status
+                const response = await fetch(`${API_BASE}/admin/community/comments/${commentId}/status?status=${newStatus}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    // 更新本地数据状态
+                    comment.status = newStatus;
+                    // 重新渲染表格以反映状态变化
+                    renderCommentsTable();
+                    alert('状态更新成功');
+                } else {
+                    alert('状态更新失败: ' + data.msg);
+                }
+            } catch (error) {
+                console.error('切换评论状态失败:', error);
+                alert('状态更新失败，请检查网络连接');
+            }
+        }
+
+        // 删除帖子 - 真正的数据库删除（级联删除评论）
+        async function deletePost(postId) {
+            try {
+                if (!confirm('确定要删除这个帖子吗？此操作将同时删除该帖子的所有评论，且不可撤销！')) return;
+
+                const response = await fetch(`${API_BASE}/admin/community/posts/${postId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    // 从本地数据中移除该帖子
+                    posts = posts.filter(post => post.id !== postId);
+                    // 重新渲染表格
+                    renderPostsTable();
+                    alert(data.msg || '删除成功');
+                } else {
+                    alert('删除失败: ' + data.msg);
+                }
+            } catch (error) {
+                console.error('删除帖子失败:', error);
+                alert('删除失败，请检查网络连接: ' + error.message);
+            }
+        }
+
+        // 删除评论 - 真正的数据库删除
+        async function deleteComment(commentId) {
+            try {
+                if (!confirm('确定要删除这个评论吗？此操作不可撤销！')) return;
+
+                const response = await fetch(`${API_BASE}/admin/community/comments/${commentId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    // 从本地数据中移除该评论
+                    comments = comments.filter(comment => comment.id !== commentId);
+                    // 重新渲染表格
+                    renderCommentsTable();
+                    alert(data.msg || '删除成功');
+                } else {
+                    alert('删除失败: ' + data.msg);
+                }
+            } catch (error) {
+                console.error('删除评论失败:', error);
+                alert('删除失败，请检查网络连接: ' + error.message);
+            }
+        }
+
+        // 图片错误处理函数（管理员端）
+        function handleAdminImageError(imgElement) {
+            console.warn('管理员端图片加载失败:', imgElement.src);
+            imgElement.style.display = 'none';
+            
+            // 显示占位图
+            const parent = imgElement.parentElement;
+            parent.innerHTML = `
+                <div style="width:100%;height:100%;background:#f5f5f5;display:flex;align-items:center;justify-content:center;color:#999;font-size:14px;border-radius:8px;">
+                    <i class="fas fa-image"></i>
+                    <span style="margin-left:5px;">图片加载失败</span>
+                </div>
+            `;
+        }
+
+        // 格式化日期
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('zh-CN') + ' ' + date.toLocaleTimeString('zh-CN', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+            } catch (e) {
+                return dateString;
+            }
+        }
+    </script>
+</body>
+</html>

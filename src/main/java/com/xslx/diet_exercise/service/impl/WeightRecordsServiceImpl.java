@@ -23,7 +23,62 @@ import java.util.stream.Collectors;
 public class WeightRecordsServiceImpl extends ServiceImpl<WeightRecordsMapper, WeightRecords>
     implements WeightRecordsService {
 
+//    @Override
+//    public boolean addWeightRecord(Long userId, WeightRecordsDTO weightRecordsDTO) {
+//        if (weightRecordsDTO.getWeight() == null) {
+//            throw new IllegalArgumentException("体重不能为空");
+//        }
+//
+//        if (weightRecordsDTO.getHeight() == null) {
+//            throw new IllegalArgumentException("身高不能为空");
+//        }
+//
+//        WeightRecords weightRecord = new WeightRecords();
+//        BeanUtils.copyProperties(weightRecordsDTO, weightRecord);
+//        weightRecord.setUserId(userId);
+//
+//        // BMI由数据库自动计算，这里不需要处理
+//
+//        if (weightRecord.getRecordDate() == null) {
+//            weightRecord.setRecordDate(LocalDate.now());
+//        }
+//
+//        return this.save(weightRecord);
+//    }
 
+    @Override
+    public boolean addWeightRecord(Long userId, WeightRecordsDTO weightRecordsDTO) {
+        if (weightRecordsDTO.getWeight() == null) {
+            throw new IllegalArgumentException("体重不能为空");
+        }
+
+        // 如果身高为空，设置默认身高1.70米
+        if (weightRecordsDTO.getHeight() == null) {
+            weightRecordsDTO.setHeight(new BigDecimal("1.70"));
+        }
+
+        WeightRecords weightRecord = new WeightRecords();
+        BeanUtils.copyProperties(weightRecordsDTO, weightRecord);
+        weightRecord.setUserId(userId);
+
+        // BMI由数据库自动计算，这里不需要处理
+
+        if (weightRecord.getRecordDate() == null) {
+            weightRecord.setRecordDate(LocalDate.now());
+        }
+
+        return this.save(weightRecord);
+    }
+    // 移除原有的calculateBMI方法，因为数据库已经处理了
+// 或者保留用于其他需要即时计算的场景
+    @Override
+    public BigDecimal calculateBMI(BigDecimal weight, BigDecimal height) {
+        // 这个方法现在只用于即时计算，不用于存储
+        if (weight == null || height == null || height.compareTo(BigDecimal.ZERO) == 0) {
+            return BigDecimal.ZERO;
+        }
+        return weight.divide(height.multiply(height), 2, RoundingMode.HALF_UP);
+    }
 
     @Override
     public List<WeightTrendDTO> getWeightTrend(Long userId, Integer days) {
@@ -55,13 +110,7 @@ public class WeightRecordsServiceImpl extends ServiceImpl<WeightRecordsMapper, W
         return this.getOne(wrapper);
     }
 
-    @Override
-    public BigDecimal calculateBMI(BigDecimal weight, BigDecimal height) {
-        if (weight == null || height == null || height.compareTo(BigDecimal.ZERO) == 0) {
-            return BigDecimal.ZERO;
-        }
-        return weight.divide(height.multiply(height), 2, RoundingMode.HALF_UP);
-    }
+
 
     @Override
     public String getHealthStatusByBMI(BigDecimal bmi) {
@@ -73,8 +122,6 @@ public class WeightRecordsServiceImpl extends ServiceImpl<WeightRecordsMapper, W
         else if (bmiValue < 28) return "超重";
         else return "肥胖";
     }
-
-
 
     @Override
     public boolean deleteUserRecord(Long userId, Long recordId) {
@@ -91,25 +138,7 @@ public class WeightRecordsServiceImpl extends ServiceImpl<WeightRecordsMapper, W
                .orderByDesc(WeightRecords::getRecordDate);
         return this.list(wrapper);
     }
-    // 在 addWeightRecord 方法中添加数据验证
-    @Override
-    public boolean addWeightRecord(Long userId, WeightRecordsDTO weightRecordsDTO) {
-        if (weightRecordsDTO.getWeight() == null) {
-            throw new IllegalArgumentException("体重不能为空");
-        }
 
-        WeightRecords weightRecord = new WeightRecords();
-        BeanUtils.copyProperties(weightRecordsDTO, weightRecord);
-        weightRecord.setUserId(userId);
-
-        if (weightRecord.getRecordDate() == null) {
-            weightRecord.setRecordDate(LocalDate.now());
-        }
-
-        return this.save(weightRecord);
-    }
-
-    // 在 getWeightStats 方法中改进统计逻辑
     @Override
     public Object getWeightStats(Long userId) {
         Map<String, Object> stats = new HashMap<>();
@@ -127,7 +156,8 @@ public class WeightRecordsServiceImpl extends ServiceImpl<WeightRecordsMapper, W
             if (latestRecord != null) {
                 stats.put("currentWeight", latestRecord.getWeight());
                 stats.put("currentBMI", latestRecord.getBmi());
-                stats.put("goalWeight", new BigDecimal("65.0"));
+                // 目标体重可以从用户配置表获取，这里暂时使用固定逻辑
+                stats.put("goalWeight", calculateGoalWeight(latestRecord.getWeight(), latestRecord.getBmi()));
 
                 // 计算体重变化（与最早记录比较）
                 WeightRecords firstRecord = records.stream()
@@ -159,9 +189,55 @@ public class WeightRecordsServiceImpl extends ServiceImpl<WeightRecordsMapper, W
                         .min(BigDecimal::compareTo)
                         .orElse(BigDecimal.ZERO);
                 stats.put("minWeight", minWeight);
+
+                // BMI统计
+                if (records.stream().anyMatch(r -> r.getBmi() != null)) {
+                    BigDecimal avgBMI = records.stream()
+                            .map(WeightRecords::getBmi)
+                            .filter(bmi -> bmi != null)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add)
+                            .divide(BigDecimal.valueOf(records.stream().filter(r -> r.getBmi() != null).count()), 2, RoundingMode.HALF_UP);
+                    stats.put("avgBMI", avgBMI);
+
+                    BigDecimal maxBMI = records.stream()
+                            .map(WeightRecords::getBmi)
+                            .filter(bmi -> bmi != null)
+                            .max(BigDecimal::compareTo)
+                            .orElse(BigDecimal.ZERO);
+                    stats.put("maxBMI", maxBMI);
+
+                    BigDecimal minBMI = records.stream()
+                            .map(WeightRecords::getBmi)
+                            .filter(bmi -> bmi != null)
+                            .min(BigDecimal::compareTo)
+                            .orElse(BigDecimal.ZERO);
+                    stats.put("minBMI", minBMI);
+                }
             }
         }
 
         return stats;
     }
+
+    /**
+     * 根据当前体重和BMI计算目标体重
+     */
+    private BigDecimal calculateGoalWeight(BigDecimal currentWeight, BigDecimal currentBMI) {
+        if (currentBMI == null) {
+            return currentWeight.multiply(new BigDecimal("0.9")); // 默认减重10%
+        }
+        
+        double bmi = currentBMI.doubleValue();
+        if (bmi < 18.5) {
+            // 偏瘦，目标增加体重到BMI 20
+            return currentWeight.multiply(new BigDecimal("1.08"));
+        } else if (bmi > 24) {
+            // 超重或肥胖，目标减重到BMI 22
+            return currentWeight.multiply(new BigDecimal("0.92"));
+        } else {
+            // 正常体重，保持当前体重
+            return currentWeight;
+        }
+    }
+
 }

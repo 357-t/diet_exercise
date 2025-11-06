@@ -95,17 +95,21 @@ public class WeightRecordsController {
     /**
      * 计算BMI
      */
+    /**
+     * 计算BMI（即时计算，不存储）
+     */
     @GetMapping("/calculate-bmi")
-    public Result<Object> calculateBMI(@RequestParam BigDecimal weight, 
-                                      @RequestParam BigDecimal height) {
+    public Result<Object> calculateBMI(@RequestParam BigDecimal weight,
+                                       @RequestParam BigDecimal height) {
         try {
             if (weight == null || height == null) {
                 return Result.fail("体重和身高不能为空");
             }
 
+            // 使用服务端的计算逻辑
             BigDecimal bmi = weightRecordsService.calculateBMI(weight, height);
             String healthStatus = weightRecordsService.getHealthStatusByBMI(bmi);
-            
+
             logger.info("BMI计算成功，体重: {}, 身高: {}, BMI: {}", weight, height, bmi);
             return Result.success()
                     .add("bmi", bmi)

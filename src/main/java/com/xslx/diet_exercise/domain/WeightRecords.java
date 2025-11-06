@@ -13,7 +13,8 @@ public class WeightRecords {
     private Long id;
     private Long userId;
     private BigDecimal weight;
-    private BigDecimal bmi;
+    private BigDecimal height; // 新增身高字段
+    private BigDecimal bmi;    // 数据库自动计算
     private BigDecimal bodyFatPercentage;
     private BigDecimal muscleMass;
     private LocalDate recordDate;

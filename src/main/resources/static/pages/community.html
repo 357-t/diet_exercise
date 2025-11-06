@@ -5,54 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>社区 - 食律随行</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
-        /* 确保图片在容器中正确显示 */
-.post-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 8px;
-    transition: var(--transition);
-}
-
-.post-image img:hover {
-    transform: scale(1.05);
-}
-
-/* 图片预览样式 */
-.preview-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* 图片网格布局 */
-.post-images {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-}
-
-/* 单张图片时显示大图 */
-.post-images:has(.post-image:only-child) {
-    grid-template-columns: 1fr;
-}
-
-.post-images:has(.post-image:only-child) .post-image {
-    height: 300px;
-}
-
-/* 两张图片时的特殊布局 */
-.post-images:has(.post-image:nth-child(2):last-child) {
-    grid-template-columns: 1fr 1fr;
-}
-
-/* 错误图片处理 */
-.post-image img[src=""],
-.post-image img:not([src]) {
-    display: none;
-}
         * {
             margin: 0;
             padding: 0;
@@ -468,21 +422,78 @@
 
         .post-images {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             gap: 0.5rem;
             margin-bottom: 1rem;
         }
 
-        .post-image {
-            border-radius: var(--border-radius);
-            overflow: hidden;
+        /* 图片布局优化 */
+        .post-images.single-image {
+            grid-template-columns: 1fr;
+        }
+
+        .post-images.single-image .post-image {
+            height: 300px;
+        }
+
+        .post-images.two-images {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .post-images.two-images .post-image {
             height: 200px;
+        }
+
+        .post-images.three-images {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .post-images.three-images .post-image {
+            height: 150px;
+        }
+
+        .post-images.three-images .post-image:first-child {
+            grid-column: span 2;
+            height: 200px;
+        }
+
+        .post-images.multiple-images {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+
+        .post-images.multiple-images .post-image {
+            height: 150px;
+        }
+
+        .post-image {
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            background: #f5f5f5;
         }
 
         .post-image img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .post-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .post-image::before {
+            content: '🖼️ 图片加载中';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #999;
+            font-size: 0.875rem;
+        }
+
+        .post-image img[src]:not([src=""]) ~ .post-image::before {
+            display: none;
         }
 
         .post-stats {
@@ -679,6 +690,44 @@
             font-size: 3rem;
             margin-bottom: 1rem;
             color: #ddd;
+        }
+
+        /* 输入统计 */
+        .input-stats {
+            font-size: 0.875rem;
+            color: #666;
+            margin-top: 0.25rem;
+            text-align: right;
+        }
+
+        /* 预览信息 */
+        .preview-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 2px 5px;
+            font-size: 0.7rem;
+            text-align: center;
+        }
+
+        /* 加载状态 */
+        .loading-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .loading-spinner-large {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
         }
 
         /* 响应式设计 */
@@ -892,10 +941,12 @@
                 <div class="form-group">
                     <label for="postTitle">标题</label>
                     <input type="text" id="postTitle" class="form-control" placeholder="输入帖子标题">
+                    <div class="input-stats">0/100</div>
                 </div>
                 <div class="form-group">
                     <label for="postContent">内容</label>
                     <textarea id="postContent" class="form-control" placeholder="分享您的健康心得、饮食经验、运动技巧..."></textarea>
+                    <div class="input-stats">0/2000</div>
                 </div>
                 <div class="form-group">
                     <label for="postCategory">分类</label>
@@ -942,23 +993,20 @@
     </div>
 
     <script>
-        // API基础URL - 根据您的实际后端地址修改
-        const API_BASE_URL = 'http://localhost:8080';
-        
         // 全局变量
-        let currentUser = null;
-        let isLoggedIn = false;
+        // 在全局变量区域添加
+        const API_BASE_URL = 'http://localhost:8080/api/community';
+        const userId = 1;
+        const userName = "测试用户";
         let currentPage = 1;
         let pageSize = 10;
         let totalPages = 1;
         let currentFilter = 'all';
-        
+        const uploadedImages = [];
+
         // 页面加载时执行
         document.addEventListener('DOMContentLoaded', function() {
             console.log('社区页面已加载');
-            
-            // 检查用户登录状态
-            checkLoginStatus();
             
             // 初始化用户下拉菜单
             initUserDropdown();
@@ -969,206 +1017,12 @@
             // 初始化图片上传功能
             initImageUpload();
             
+            // 初始化输入统计
+            initInputStats();
+            
             // 加载帖子列表
             loadPosts();
         });
-
-        // API请求工具函数
-        // 获取请求头
-        function getHeaders() {
-            const token = localStorage.getItem('token');
-            const headers = {
-                'Content-Type': 'application/json',
-            };
-            if (token) {
-                headers['Authorization'] = `Bearer ${token}`;
-            }
-            return headers;
-        }
-
-        // 处理API响应
-        async function handleResponse(response) {
-            if (!response.ok) {
-                let errorMessage = '网络请求失败';
-                try {
-                    const errorResult = await response.json();
-                    errorMessage = errorResult.msg || errorMessage;
-                } catch (e) {
-                    errorMessage = `HTTP错误: ${response.status}`;
-                }
-                throw new Error(errorMessage);
-            }
-            
-            const result = await response.json();
-            
-            // 检查业务状态码
-            if (result.code !== 200) {
-                throw new Error(result.msg || '操作失败');
-            }
-            
-            return result;
-        }
-
-        // 通用GET请求
-        async function apiGet(endpoint) {
-            try {
-                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-                    method: 'GET',
-                    headers: getHeaders(),
-                });
-                return await handleResponse(response);
-            } catch (error) {
-                console.error('GET请求失败:', error);
-                throw error;
-            }
-        }
-
-        // 通用POST请求
-        async function apiPost(endpoint, data) {
-            try {
-                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-                    method: 'POST',
-                    headers: getHeaders(),
-                    body: JSON.stringify(data),
-                });
-                return await handleResponse(response);
-            } catch (error) {
-                console.error('POST请求失败:', error);
-                throw error;
-            }
-        }
-
-        // 通用PUT请求
-        async function apiPut(endpoint, data) {
-            try {
-                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-                    method: 'PUT',
-                    headers: getHeaders(),
-                    body: JSON.stringify(data),
-                });
-                return await handleResponse(response);
-            } catch (error) {
-                console.error('PUT请求失败:', error);
-                throw error;
-            }
-        }
-
-        // 通用DELETE请求
-        async function apiDelete(endpoint) {
-            try {
-                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-                    method: 'DELETE',
-                    headers: getHeaders(),
-                });
-                return await handleResponse(response);
-            } catch (error) {
-                console.error('DELETE请求失败:', error);
-                throw error;
-            }
-        }
-
-        // 社区相关的API调用
-        const communityAPI = {
-            // 获取帖子列表
-            getPosts: (page = 1, size = 10, category = null) => {
-                let url = `/posts/list?page=${page}&size=${size}`;
-                if (category && category !== 'all') {
-                    url += `&category=${category}`;
-                }
-                return apiGet(url);
-            },
-            
-            // 发布帖子 - 使用FormData处理图片上传
-            createPost: (formData) => {
-                return fetch(`${API_BASE_URL}/posts/create`, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${localStorage.getItem('token')}`
-                        // 注意：不要设置Content-Type，让浏览器自动设置multipart/form-data
-                    },
-                    body: formData
-                }).then(handleResponse);
-            },
-            
-            // 获取帖子详情
-            getPost: (id) => apiGet(`/posts/detail/${id}`),
-            
-            // 点赞/取消点赞
-            toggleLike: (data) => apiPost('/likes/toggle', data),
-            
-            // 检查点赞状态
-            checkLike: (userId, postId, commentId = null) => {
-                let url = `/likes/check?userId=${userId}`;
-                if (postId) url += `&postId=${postId}`;
-                if (commentId) url += `&commentId=${commentId}`;
-                return apiGet(url);
-            },
-            
-            // 获取点赞数量
-            getLikeCount: (postId = null, commentId = null) => {
-                let url = `/likes/count`;
-                if (postId) url += `?postId=${postId}`;
-                if (commentId) url += `?commentId=${commentId}`;
-                return apiGet(url);
-            },
-            
-            // 发布评论
-            createComment: (commentData) => apiPost('/comments/create', commentData),
-            
-            // 获取帖子评论
-            getPostComments: (postId) => apiGet(`/comments/post/${postId}`),
-            
-            // 删除评论
-            deleteComment: (id, userId) => apiDelete(`/comments/delete/${id}?userId=${userId}`),
-            
-            // 获取社区统计（需要后端实现这个接口）
-            getStats: () => apiGet('/posts/stats')
-        };
-
-        // 检查用户登录状态
-        function checkLoginStatus() {
-            const savedUser = localStorage.getItem('currentUser');
-            const loginStatus = localStorage.getItem('isLoggedIn');
-            
-            if (loginStatus === 'true' && savedUser) {
-                currentUser = JSON.parse(savedUser);
-                isLoggedIn = true;
-                updateUIForLoggedInUser();
-            } else {
-                updateUIForGuest();
-            }
-        }
-
-        // 更新界面为已登录用户
-        function updateUIForLoggedInUser() {
-            const username = localStorage.getItem('username') || (currentUser ? currentUser.username : '用户');
-            
-            // 更新用户显示名称
-            const userDisplayName = document.getElementById('userDisplayName');
-            if (userDisplayName) {
-                userDisplayName.textContent = username;
-            }
-            
-            console.log('用户已登录:', username);
-        }
-
-        // 更新界面为访客
-        function updateUIForGuest() {
-            // 设置用户显示为访客
-            const userDisplayName = document.getElementById('userDisplayName');
-            if (userDisplayName) {
-                userDisplayName.textContent = '访客模式';
-            }
-            
-            // 禁用发布功能
-            const publishBtn = document.getElementById('publishPostBtn');
-            if (publishBtn) {
-                publishBtn.disabled = true;
-                publishBtn.textContent = '请登录后发布';
-            }
-            
-            console.log('用户处于访客模式');
-        }
 
         // 初始化用户下拉菜单
         function initUserDropdown() {
@@ -1177,7 +1031,7 @@
 
             if (userDisplayName && dropdownMenu) {
                 userDisplayName.addEventListener('click', (e) => {
-                    e.stopPropagation(); // 阻止事件冒泡
+                    e.stopPropagation();
                     dropdownMenu.classList.toggle('show');
                 });
 
@@ -1229,22 +1083,24 @@
             const fileInput = document.getElementById('fileInput');
             const imagePreview = document.getElementById('imagePreview');
             
+            if (!imageUpload || !fileInput) return;
+            
             // 点击上传区域触发文件选择
             imageUpload.addEventListener('click', function() {
                 fileInput.click();
             });
             
             // 处理文件选择
-            fileInput.addEventListener('change', function(e) {
-                const files = e.target.files;
-                handleFiles(files);
+            fileInput.addEventListener('change', async function(e) {
+                const files = Array.from(e.target.files);
+                await handleFiles(files);
             });
             
             // 拖放功能
             imageUpload.addEventListener('dragover', function(e) {
                 e.preventDefault();
                 imageUpload.style.borderColor = '#4CAF50';
-                imageUpload.style.backgroundColor = 'rgba(76, 175, 80, 0.1)';
+                imageUpload.style.backgroundColor = 'rgba(76, 175, 80, 0.05)';
             });
             
             imageUpload.addEventListener('dragleave', function(e) {
@@ -1258,95 +1114,166 @@
                 imageUpload.style.borderColor = '#ddd';
                 imageUpload.style.backgroundColor = 'transparent';
                 
-                const files = e.dataTransfer.files;
+                const files = Array.from(e.dataTransfer.files);
                 handleFiles(files);
             });
             
-            // 修改图片上传处理
-            function handleFiles(files) {
-                for (let i = 0; i < files.length; i++) {
-                    const file = files[i];
-                    
+            // 处理文件
+            async function handleFiles(files) {
+                const maxFiles = 9;
+                const currentCount = imagePreview.querySelectorAll('.preview-item').length;
+                
+                if (currentCount + files.length > maxFiles) {
+                    showAlert(`最多只能上传${maxFiles}张图片，当前已选择${currentCount}张`, 'error');
+                    files = files.slice(0, maxFiles - currentCount);
+                }
+                
+                for (let file of files) {
                     // 检查文件类型
-                    if (!file.type.match('image.*')) {
-                        showAlert('请选择图片文件！', 'error');
+                    if (!file.type.startsWith('image/')) {
+                        showAlert(`文件 "${file.name}" 不是图片格式`, 'error');
                         continue;
                     }
                     
-                    // 在 handleFiles 函数中添加
+                    // 检查文件大小（5MB限制）
                     if (file.size > 5 * 1024 * 1024) {
-                        showAlert(`图片 ${file.name} 大小超过5MB限制`, 'error');
-                        continue;
-                    }
-
-                    // 检查文件类型
-                    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-                    if (!allowedTypes.includes(file.type)) {
-                        showAlert(`图片 ${file.name} 格式不支持，请使用 JPEG、PNG、GIF 或 WebP 格式`, 'error');
+                        showAlert(`图片 "${file.name}" 大小超过5MB限制`, 'error');
                         continue;
                     }
                     
-                    // 创建预览
-                    const previewItem = document.createElement('div');
-                    previewItem.className = 'preview-item';
-                    
-                    const img = document.createElement('img');
-                    img.src = URL.createObjectURL(file);
-                    
-                    const removeBtn = document.createElement('button');
-                    removeBtn.className = 'preview-remove';
-                    removeBtn.innerHTML = '<i class="fas fa-times"></i>';
-                    removeBtn.addEventListener('click', function() {
-                        previewItem.remove();
-                    });
-                    
-                    previewItem.appendChild(img);
-                    previewItem.appendChild(removeBtn);
-                    
-                    // 存储文件对象用于后续上传
-                    previewItem.file = file;
-                    
-                    imagePreview.appendChild(previewItem);
+                    // 上传图片并创建预览
+                    await uploadAndCreatePreview(file);
                 }
                 
                 // 重置文件输入，允许选择相同文件
                 fileInput.value = '';
+                
+                // 更新上传区域提示
+                updateUploadHint();
+            }
+            
+            async function uploadAndCreatePreview(file) {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                try {
+                    const res = await axios.post('http://localhost:8080/api/upload/image', formData, {
+                        headers: { 'Content-Type': 'multipart/form-data' }
+                    });
+                    
+                    const url = res.data.url;
+                    if (url) {
+                        uploadedImages.push(url);
+                        
+                        const previewItem = document.createElement('div');
+                        previewItem.className = 'preview-item';
+                        
+                        const img = document.createElement('img');
+                        img.src = `http://localhost:8080${url}`;
+                        
+                        const removeBtn = document.createElement('button');
+                        removeBtn.className = 'preview-remove';
+                        removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                        removeBtn.title = '移除图片';
+                        removeBtn.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            const index = uploadedImages.indexOf(url);
+                            if (index > -1) {
+                                uploadedImages.splice(index, 1);
+                            }
+                            previewItem.remove();
+                            updateUploadHint();
+                        });
+                        
+                        previewItem.appendChild(img);
+                        previewItem.appendChild(removeBtn);
+                        imagePreview.appendChild(previewItem);
+                    }
+                } catch (err) {
+                    alert('上传失败：' + err.message);
+                }
+            }
+            
+            function updateUploadHint() {
+                const currentCount = imagePreview.querySelectorAll('.preview-item').length;
+                const hint = imageUpload.querySelector('p');
+                if (hint) {
+                    hint.textContent = `已选择 ${currentCount}/9 张图片，点击或拖拽继续添加`;
+                }
             }
         }
 
-        // 加载帖子列表
+        // 初始化输入统计功能
+        function initInputStats() {
+            const titleInput = document.getElementById('postTitle');
+            const contentInput = document.getElementById('postContent');
+            
+            if (titleInput && contentInput) {
+                // 更新统计
+                function updateStats() {
+                    const titleLength = titleInput.value.length;
+                    const contentLength = contentInput.value.length;
+                    
+                    const titleStats = titleInput.parentNode.querySelector('.input-stats');
+                    const contentStats = contentInput.parentNode.querySelector('.input-stats');
+                    
+                    if (titleStats) titleStats.textContent = `${titleLength}/100`;
+                    if (contentStats) contentStats.textContent = `${contentLength}/2000`;
+                    
+                    // 颜色提示
+                    if (titleLength > 80) {
+                        titleStats.style.color = titleLength >= 100 ? '#f44336' : '#ff9800';
+                    } else {
+                        titleStats.style.color = '#666';
+                    }
+                    
+                    if (contentLength > 1800) {
+                        contentStats.style.color = contentLength >= 2000 ? '#f44336' : '#ff9800';
+                    } else {
+                        contentStats.style.color = '#666';
+                    }
+                }
+                
+                // 监听输入事件
+                titleInput.addEventListener('input', updateStats);
+                contentInput.addEventListener('input', updateStats);
+                
+                // 初始化统计
+                updateStats();
+            }
+        }
+
+        // 修改 loadPosts 函数
 async function loadPosts() {
     try {
-        // 加载社区统计数据
-        await loadCommunityStats();
+        // 显示加载状态
+        setLoadingState(true);
         
-        // 获取帖子列表
-        const response = await communityAPI.getPosts(currentPage, pageSize, currentFilter);
+        // 修改这里：去掉 /list 后缀
+        const response = await axios.get(`${API_BASE_URL}/posts`);
         
-        if (response.code === 200) {
-            const posts = response.data || [];
+        console.log('API响应:', response.data);
+        
+        // 检查响应格式
+        if (response.data && response.data.code === 200) {
+            const posts = response.data.data;
+            console.log('获取到的帖子数据:', posts);
             
-            // 调试：检查第一个帖子的图片数据
-            if (posts.length > 0) {
-                console.log('=== 帖子图片数据调试 ===');
-                posts.forEach((post, index) => {
-                    console.log(`帖子 ${index + 1} (ID: ${post.id}):`, {
-                        title: post.title,
-                        images原始数据: post.images,
-                        images类型: typeof post.images,
-                        images长度: post.images ? post.images.length : 0
-                    });
-                });
-                console.log('=== 调试结束 ===');
+            if (Array.isArray(posts)) {
+                renderPosts(posts);
+                
+                // 更新社区统计
+                calculateStatsFromPosts(posts);
+                
+                // 更新分页信息
+                totalPages = Math.ceil(posts.length / pageSize) || 1;
+                renderPagination();
+            } else {
+                console.warn('posts不是数组:', posts);
+                renderPosts([]);
             }
-            
-            renderPosts(posts);
-            
-            // 更新分页信息
-            totalPages = Math.ceil(posts.length / pageSize) || 1;
-            renderPagination();
         } else {
-            throw new Error(response.msg || '获取帖子失败');
+            throw new Error(response.data.msg || '获取帖子失败');
         }
     } catch (error) {
         console.error('加载帖子失败:', error);
@@ -1354,233 +1281,226 @@ async function loadPosts() {
         
         // 显示空状态
         const postsList = document.getElementById('postsList');
-        postsList.innerHTML = `
-            <div class="empty-state">
-                <i class="fas fa-exclamation-circle"></i>
-                <h3>加载失败</h3>
-                <p>请检查网络连接或稍后重试</p>
-            </div>
-        `;
+        if (postsList) {
+            postsList.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <h3>加载失败</h3>
+                    <p>请检查网络连接或稍后重试</p>
+                </div>
+            `;
+        }
+    } finally {
+        setLoadingState(false);
     }
 }
-
-        // 加载社区统计数据
-async function loadCommunityStats() {
-    try {
-        const response = await communityAPI.getStats();
-        
-        if (response.code === 200) {
-            const stats = response.data;
-            document.getElementById('totalPosts').textContent = stats.totalPosts || 0;
-            document.getElementById('totalComments').textContent = stats.totalComments || 0;
-            document.getElementById('totalLikes').textContent = stats.totalLikes || 0;
-            document.getElementById('engagementRate').textContent = stats.engagementRate || '0%';
-            console.log('社区统计加载成功:', stats);
-        } else {
-            throw new Error(response.msg || '获取统计失败');
-        }
-    } catch (error) {
-        console.error('加载社区统计失败:', error);
-        // 作为备选方案，使用前端计算
-        calculateStatsFromPosts();
-    }
-}
-
-// 从前端帖子数据计算统计
-function calculateStatsFromPosts() {
-    const posts = document.querySelectorAll('.post-card');
-    let totalPosts = posts.length;
-    let totalLikes = 0;
-    let totalComments = 0;
-    
-    posts.forEach(post => {
-        const likesSpan = post.querySelector('.post-stats span:first-child');
-        const commentsSpan = post.querySelector('.post-stats span:nth-child(2)');
-        
-        if (likesSpan) {
-            const likesText = likesSpan.textContent;
-            const likesMatch = likesText.match(/(\d+)/);
-            totalLikes += parseInt(likesMatch ? likesMatch[1] : 0);
-        }
-        
-        if (commentsSpan) {
-            const commentsText = commentsSpan.textContent;
-            const commentsMatch = commentsText.match(/(\d+)/);
-            totalComments += parseInt(commentsMatch ? commentsMatch[1] : 0);
-        }
-    });
-    
-    document.getElementById('totalPosts').textContent = totalPosts;
-    document.getElementById('totalComments').textContent = totalComments;
-    document.getElementById('totalLikes').textContent = totalLikes;
-    
-    // 简单计算互动率（点赞+评论）/帖子数 * 100
-    const engagementRate = totalPosts > 0 ? Math.round((totalLikes + totalComments) / totalPosts) : 0;
-    document.getElementById('engagementRate').textContent = engagementRate + '%';
-}
-        // 渲染帖子列表
+        // 从前端帖子数据计算统计
+        function calculateStatsFromPosts(posts) {
+            if (!Array.isArray(posts)) return;
             
-        // 渲染帖子列表
-            // 渲染帖子列表
-function renderPosts(posts) {
-    const postsList = document.getElementById('postsList');
-    if (!postsList) return;
-    
-    // 确保 posts 是数组
-    if (!Array.isArray(posts)) {
-        console.error('renderPosts: posts 不是数组', posts);
-        posts = [];
-    }
-    
-    if (posts.length === 0) {
-        postsList.innerHTML = `
-            <div class="empty-state">
-                <i class="fas fa-comments"></i>
-                <h3>暂无帖子</h3>
-                <p>成为第一个分享健康心得的人吧！</p>
-            </div>
-        `;
-        return;
-    }
-    
-    postsList.innerHTML = posts.map(post => {
-        // 格式化时间显示
-        const postTime = post.createdAt ? 
-            formatTimeAgo(new Date(post.createdAt)) : 
-            '未知时间';
-        
-        // 处理图片 - 确保images是数组
-        let images = [];
-        if (post.images) {
-            console.log('原始图片数据:', post.images, '类型:', typeof post.images); // 调试日志
+            let totalPosts = posts.length;
+            let totalLikes = 0;
+            let totalComments = 0;
             
-            try {
-                if (typeof post.images === 'string') {
-                    // 尝试解析JSON格式
-                    if (post.images.trim().startsWith('[') && post.images.trim().endsWith(']')) {
-                        images = JSON.parse(post.images);
-                    } else if (post.images.includes(',')) {
-                        // 如果是逗号分隔的字符串
-                        images = post.images.split(',').filter(img => {
-                            const trimmed = img.trim();
-                            return trimmed && trimmed.length > 0;
-                        });
-                    } else if (post.images.trim().length > 0) {
-                        // 如果是单个图片路径
-                        images = [post.images.trim()];
-                    }
-                } else if (Array.isArray(post.images)) {
-                    images = post.images;
-                }
-            } catch (error) {
-                console.error('解析图片数据失败:', error, '数据:', post.images);
-                images = [];
+            posts.forEach(post => {
+                totalLikes += post.likesCount || 0;
+                totalComments += post.commentsCount || 0;
+            });
+            
+            document.getElementById('totalPosts').textContent = totalPosts;
+            document.getElementById('totalComments').textContent = totalComments;
+            document.getElementById('totalLikes').textContent = totalLikes;
+            
+            // 简单计算互动率（点赞+评论）/帖子数 * 100
+            const engagementRate = totalPosts > 0 ? Math.round((totalLikes + totalComments) / totalPosts) : 0;
+            document.getElementById('engagementRate').textContent = engagementRate + '%';
+        }
+
+        // 渲染帖子列表
+        function renderPosts(posts) {
+            const postsList = document.getElementById('postsList');
+            if (!postsList) return;
+            
+            // 确保 posts 是数组
+            if (!Array.isArray(posts)) {
+                console.error('renderPosts: posts 不是数组', posts);
+                posts = [];
             }
+            
+            if (posts.length === 0) {
+                postsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-comments"></i>
+                        <h3>暂无帖子</h3>
+                        <p>成为第一个分享健康心得的人吧！</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            postsList.innerHTML = posts.map(post => {
+                // 格式化时间显示
+                const postTime = post.createdAt ? 
+                    formatTimeAgo(new Date(post.createdAt)) : 
+                    '未知时间';
+                
+                // 处理图片 - 确保images是数组
+                let images = [];
+                if (post.images) {
+                    try {
+                        if (typeof post.images === 'string') {
+                            // 处理字符串类型的图片数据
+                            const trimmed = post.images.trim();
+                            if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+                                // JSON数组格式
+                                images = JSON.parse(trimmed);
+                            } else if (trimmed.includes(',')) {
+                                // 逗号分隔的字符串
+                                images = trimmed.split(',').map(img => img.trim()).filter(img => img && img !== 'null');
+                            } else if (trimmed) {
+                                // 单个图片路径
+                                images = [trimmed];
+                            }
+                        } else if (Array.isArray(post.images)) {
+                            images = post.images;
+                        }
+                    } catch (error) {
+                        console.error('解析图片数据失败:', error);
+                        images = [];
+                    }
+                }
+                
+                // 确保数值有效
+                const likesCount = post.likesCount || 0;
+                const commentsCount = post.commentsCount || 0;
+                const viewsCount = post.viewsCount || 0;
+                
+                return `
+                    <div class="post-card" data-category="${post.category || 'other'}" data-post-id="${post.id}">
+                        <div class="post-header">
+                            <div class="post-user">
+                                <div class="user-avatar">${getUserInitials(post.userName || '用户')}</div>
+                                <div class="user-info">
+                                    <h3>${post.userName || '用户'}</h3>
+                                    <div class="post-time">${postTime}</div>
+                                </div>
+                            </div>
+                            <div class="post-actions">
+                                <button class="btn-icon"><i class="fas fa-ellipsis-v"></i></button>
+                            </div>
+                        </div>
+                        <div class="post-content">
+                            <h3 class="post-title">${post.title || '无标题'}</h3>
+                            <p class="post-text">${post.content || '无内容'}</p>
+                            ${images.length > 0 ? renderPostImages(images) : ''}
+                            <div class="post-stats">
+                                <span>${likesCount} 人点赞</span>
+                                <span>${commentsCount} 条评论</span>
+                                <span>${viewsCount} 次浏览</span>
+                            </div>
+                        </div>
+                        <div class="post-footer">
+                            <div class="post-actions-footer">
+                                <button class="action-btn like-btn" data-post-id="${post.id}">
+                                    <i class="fas fa-heart"></i>
+                                    <span>点赞</span>
+                                </button>
+                                <button class="action-btn comment-btn" data-post-id="${post.id}">
+                                    <i class="fas fa-comment"></i>
+                                    <span>评论</span>
+                                </button>
+                                <button class="action-btn">
+                                    <i class="fas fa-share"></i>
+                                    <span>分享</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="comments-section" id="comments-${post.id}">
+                            <div class="comment-form">
+                                <input type="text" class="comment-input" placeholder="写下您的评论..." data-post-id="${post.id}">
+                                <button class="btn comment-submit-btn" data-post-id="${post.id}">发送</button>
+                            </div>
+                            <div class="comment-list" id="comment-list-${post.id}">
+                                <!-- 评论将在这里动态加载 -->
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // 绑定事件
+            bindPostEvents();
         }
-        
-        console.log('处理后的图片数组:', images, '帖子ID:', post.id); // 调试日志
-        
-        // 确保数值有效
-        const likesCount = post.likesCount || 0;
-        const commentsCount = post.commentsCount || 0;
-        const viewsCount = post.viewsCount || 0;
-        
-        return `
-            <div class="post-card" data-category="${post.category || 'other'}" data-post-id="${post.id}">
-                <div class="post-header">
-                    <div class="post-user">
-                        <div class="user-avatar">${getUserInitials(post.userName || '用户')}</div>
-                        <div class="user-info">
-                            <h3>${post.userName || '用户'}</h3>
-                            <div class="post-time">${postTime}</div>
-                        </div>
-                    </div>
-                    <div class="post-actions">
-                        <button class="btn-icon"><i class="fas fa-ellipsis-v"></i></button>
-                    </div>
+
+        // 专门处理图片渲染的函数
+        function renderPostImages(images) {
+            if (!images || images.length === 0) return '';
+            
+            // 过滤无效的图片URL
+            const validImages = images.filter(img => {
+                if (!img) return false;
+                const str = String(img).trim();
+                return str && str !== 'null' && str !== 'undefined' && str !== '[' && str !== '""';
+            });
+            
+            if (validImages.length === 0) return '';
+            
+            // 根据图片数量决定布局
+            let gridClass = '';
+            if (validImages.length === 1) {
+                gridClass = 'single-image';
+            } else if (validImages.length === 2) {
+                gridClass = 'two-images';
+            } else if (validImages.length === 3) {
+                gridClass = 'three-images';
+            } else {
+                gridClass = 'multiple-images';
+            }
+            
+            return `
+                <div class="post-images ${gridClass}">
+                    ${validImages.map(img => {
+                        let imageUrl = String(img).trim();
+                        
+                        // 确保生成正确的完整URL
+                        if (imageUrl.startsWith('/uploads/')) {
+                            imageUrl = `http://localhost:8080${imageUrl}`;
+                        } else if (!imageUrl.startsWith('http') && imageUrl.startsWith('/')) {
+                            imageUrl = `http://localhost:8080${imageUrl}`;
+                        }
+                        
+                        // 添加时间戳防止缓存
+                        const timestamp = new Date().getTime();
+                        const finalUrl = imageUrl + (imageUrl.includes('?') ? '&' : '?') + 't=' + timestamp;
+                        
+                        return `
+                            <div class="post-image">
+                                <img src="${finalUrl}" 
+                                     alt="帖子图片" 
+                                     loading="lazy"
+                                     onerror="handleImageError(this)">
+                            </div>
+                        `;
+                    }).join('')}
                 </div>
-                <div class="post-content">
-                    <h3 class="post-title">${post.title || '无标题'}</h3>
-                    <p class="post-text">${post.content || '无内容'}</p>
-                    ${images.length > 0 ? `
-                        <div class="post-images">
-                            ${images.map(img => {
-                                let imageUrl = img;
-                                
-                                // 确保是字符串
-                                if (typeof imageUrl !== 'string') {
-                                    imageUrl = String(imageUrl);
-                                }
-                                
-                                imageUrl = imageUrl.trim();
-                                console.log('处理单个图片URL:', imageUrl); // 调试日志
-                                
-                                // 跳过无效的URL
-                                if (!imageUrl || imageUrl === 'null' || imageUrl === 'undefined' || imageUrl === '[') {
-                                    console.warn('跳过无效图片URL:', imageUrl);
-                                    return '';
-                                }
-                                
-                                // 确保URL以斜杠开头
-                                if (imageUrl && !imageUrl.startsWith('/') && !imageUrl.startsWith('http')) {
-                                    imageUrl = '/' + imageUrl;
-                                }
-                                
-                                // 构建完整的图片URL
-                                let fullImageUrl = imageUrl;
-                                if (imageUrl.startsWith('/') && !imageUrl.startsWith('//')) {
-                                    fullImageUrl = `${API_BASE_URL}${imageUrl}`;
-                                }
-                                
-                                console.log('完整图片URL:', fullImageUrl); // 调试日志
-                                
-                                return `
-                                    <div class="post-image">
-                                        <img src="${fullImageUrl}" alt="帖子图片" 
-                                             onerror="console.error('图片加载失败:', this.src); this.style.display='none';">
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    ` : ''}
-                    <div class="post-stats">
-                        <span>${likesCount} 人点赞</span>
-                        <span>${commentsCount} 条评论</span>
-                        <span>${viewsCount} 次浏览</span>
-                    </div>
+            `;
+        }
+
+        // 图片错误处理函数
+        function handleImageError(imgElement) {
+            console.warn('图片加载失败:', imgElement.src);
+            imgElement.style.display = 'none';
+            
+            // 显示占位图
+            const parent = imgElement.parentElement;
+            parent.innerHTML = `
+                <div style="width:100%;height:100%;background:#f5f5f5;display:flex;align-items:center;justify-content:center;color:#999;font-size:14px;">
+                    <i class="fas fa-image"></i>
+                    <span style="margin-left:5px;">图片加载失败</span>
                 </div>
-                <div class="post-footer">
-                    <div class="post-actions-footer">
-                        <button class="action-btn like-btn" data-post-id="${post.id}">
-                            <i class="fas fa-heart"></i>
-                            <span>点赞</span>
-                        </button>
-                        <button class="action-btn comment-btn" data-post-id="${post.id}">
-                            <i class="fas fa-comment"></i>
-                            <span>评论</span>
-                        </button>
-                        <button class="action-btn">
-                            <i class="fas fa-share"></i>
-                            <span>分享</span>
-                        </button>
-                    </div>
-                </div>
-                <div class="comments-section" id="comments-${post.id}">
-                    <div class="comment-form">
-                        <input type="text" class="comment-input" placeholder="写下您的评论..." data-post-id="${post.id}">
-                        <button class="btn comment-submit-btn" data-post-id="${post.id}">发送</button>
-                    </div>
-                    <div class="comment-list" id="comment-list-${post.id}">
-                        <!-- 评论将在这里动态加载 -->
-                    </div>
-                </div>
-            </div>
-        `;
-    }).join('');
-    
-    // 绑定事件
-    bindPostEvents();
-}
+            `;
+        }
+
         // 绑定帖子相关事件
         function bindPostEvents() {
             // 绑定点赞按钮事件
@@ -1663,174 +1583,123 @@ function renderPosts(posts) {
         }
 
         // 发布帖子
-        
-        // 发布帖子
-// 发布帖子
-async function publishPost() {
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    if (!currentUser || !currentUser.id) {
-        showAlert('请先登录后再发布帖子', 'error');
-        return;
-    }
-
-    const postTitle = document.getElementById('postTitle').value.trim();
-    const postContent = document.getElementById('postContent').value.trim();
-    const postCategory = document.getElementById('postCategory').value;
-    const imagePreview = document.getElementById('imagePreview');
-    const previewItems = imagePreview.querySelectorAll('.preview-item');
-    
-    if (!postTitle) {
-        showAlert('请输入帖子标题！', 'error');
-        return;
-    }
-    
-    if (!postContent) {
-        showAlert('请输入帖子内容！', 'error');
-        return;
-    }
-    
-    try {
-        // 创建FormData对象，用于文件上传
-        const formData = new FormData();
-        formData.append('title', postTitle);
-        formData.append('content', postContent);
-        formData.append('category', postCategory);
-        formData.append('userId', currentUser.id);
-        formData.append('userName', currentUser.username || '用户');
-        
-        // 添加图片文件
-        console.log('FormData 内容:');
-        for (let item of previewItems) {
-            if (item.file) {
-                formData.append('images', item.file);  // 注意这里是 'images' 复数
-                console.log('添加图片文件:', item.file.name);
+        async function publishPost() {
+            const postTitle = document.getElementById('postTitle').value.trim();
+            const postContent = document.getElementById('postContent').value.trim();
+            const postCategory = document.getElementById('postCategory').value;
+            
+            // 验证输入
+            if (!postTitle) {
+                showAlert('请输入帖子标题！', 'error');
+                document.getElementById('postTitle').focus();
+                return;
+            }
+            
+            if (!postContent) {
+                showAlert('请输入帖子内容！', 'error');
+                document.getElementById('postContent').focus();
+                return;
+            }
+            
+            if (postTitle.length > 100) {
+                showAlert('标题长度不能超过100个字符！', 'error');
+                return;
+            }
+            
+            if (postContent.length > 2000) {
+                showAlert('内容长度不能超过2000个字符！', 'error');
+                return;
+            }
+            
+            try {
+                // 构建请求数据
+                const postData = {
+                    userId: userId,
+                    title: postTitle,
+                    content: postContent,
+                    category: postCategory,
+                    images: JSON.stringify(uploadedImages)
+                };
+                
+                console.log('发布帖子数据:', postData);
+                
+                // 显示加载状态
+                const publishBtn = document.getElementById('publishPostBtn');
+                const publishBtnText = document.getElementById('publishBtnText');
+                const publishBtnLoading = document.getElementById('publishBtnLoading');
+                
+                publishBtn.disabled = true;
+                publishBtnText.style.display = 'none';
+                publishBtnLoading.style.display = 'inline-block';
+                
+                // 调用API
+                const response = await axios.post('http://localhost:8080/api/community/posts', postData);
+                
+                if (response.data) {
+                    showAlert('帖子发布成功！', 'success');
+                    
+                    // 清空表单
+                    document.getElementById('postTitle').value = '';
+                    document.getElementById('postContent').value = '';
+                    document.getElementById('imagePreview').innerHTML = '';
+                    uploadedImages.length = 0;
+                    
+                    // 重置分类
+                    document.getElementById('postCategory').value = 'diet';
+                    
+                    // 重新加载帖子列表（显示最新发布的帖子）
+                    currentPage = 1;
+                    await loadPosts();
+                    
+                } else {
+                    throw new Error('发布失败');
+                }
+                
+            } catch (error) {
+                console.error('发布帖子失败:', error);
+                let errorMessage = error.message;
+                
+                // 提供更友好的错误提示
+                if (errorMessage.includes('网络请求失败') || errorMessage.includes('Failed to fetch')) {
+                    errorMessage = '网络连接失败，请检查网络后重试';
+                } else if (errorMessage.includes('413')) {
+                    errorMessage = '图片文件太大，请压缩后重新上传';
+                }
+                
+                showAlert(`发布失败: ${errorMessage}`, 'error');
+            } finally {
+                // 恢复按钮状态
+                const publishBtn = document.getElementById('publishPostBtn');
+                const publishBtnText = document.getElementById('publishBtnText');
+                const publishBtnLoading = document.getElementById('publishBtnLoading');
+                
+                publishBtn.disabled = false;
+                publishBtnText.style.display = 'inline';
+                publishBtnLoading.style.display = 'none';
             }
         }
-        
-        console.log('发布帖子数据:', {
-            title: postTitle,
-            content: postContent,
-            category: postCategory,
-            userId: currentUser.id,
-            imageCount: previewItems.length
-        });
-        
-        // 显示加载状态
-        const publishBtn = document.getElementById('publishPostBtn');
-        const publishBtnText = document.getElementById('publishBtnText');
-        const publishBtnLoading = document.getElementById('publishBtnLoading');
-        
-        publishBtn.disabled = true;
-        publishBtnText.textContent = '发布中...';
-        publishBtnLoading.style.display = 'inline-block';
-        
-        // 调用API发布帖子
-        const response = await communityAPI.createPost(formData);
-        
-        if (response.code === 200) {
-            showAlert('帖子发布成功！', 'success');
-            
-            // 清空表单
-            document.getElementById('postTitle').value = '';
-            document.getElementById('postContent').value = '';
-            imagePreview.innerHTML = '';
-            
-            // 重新加载帖子列表
-            await loadPosts();
-            // 更新统计（不再调用可能不存在的后端接口）
-            calculateStatsFromPosts();
-        } else {
-            throw new Error(response.msg || '发布失败');
-        }
-    } catch (error) {
-        console.error('发布帖子失败:', error);
-        showAlert(`发布失败: ${error.message}`, 'error');
-    } finally {
-        // 恢复按钮状态
-        const publishBtn = document.getElementById('publishPostBtn');
-        const publishBtnText = document.getElementById('publishBtnText');
-        const publishBtnLoading = document.getElementById('publishBtnLoading');
-        
-        publishBtn.disabled = false;
-        publishBtnText.textContent = '发布帖子';
-        publishBtnLoading.style.display = 'none';
-    }
-}
 
         // 点赞帖子
-async function likePost(postId, button) {
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    if (!currentUser || !currentUser.id) {
-        showAlert('请先登录后再点赞', 'error');
-        return;
-    }
-
-    try {
-        const likeData = {
-            userId: currentUser.id,
-            postId: postId
-        };
-        
-        const response = await communityAPI.toggleLike(likeData);
-        
-        if (response.code === 200) {
-            const result = response.data;
-            
-            // 更新UI
-            const postCard = button.closest('.post-card');
-            const likesSpan = postCard.querySelector('.post-stats span:first-child');
-            const likeBtn = postCard.querySelector('.like-btn');
-            
-            // 更新点赞数
-            likesSpan.textContent = `${result.likesCount || 0} 人点赞`;
-            
-            // 更新按钮状态
-            if (result.liked) {
-                likeBtn.classList.add('liked');
-                likeBtn.innerHTML = '<i class="fas fa-heart"></i><span>已点赞</span>';
-            } else {
-                likeBtn.classList.remove('liked');
-                likeBtn.innerHTML = '<i class="fas fa-heart"></i><span>点赞</span>';
-            }
-            
-            // 更新社区统计
-            calculateStatsFromPosts();
-        } else {
-            throw new Error(response.msg || '操作失败');
-        }
-    } catch (error) {
-        console.error('点赞操作失败:', error);
-        showAlert(`操作失败: ${error.message}`, 'error');
-    }
-}
-
-// 更新帖子评论数
-async function updatePostCommentsCount(postId) {
-    try {
-        const response = await communityAPI.getPostComments(postId);
-        
-        if (response.code === 200) {
-            const comments = response.data;
-            const commentsCount = Array.isArray(comments) ? comments.length : 0;
-            
-            // 更新UI中的评论数
-            const postCard = document.querySelector(`[data-post-id="${postId}"]`);
-            if (postCard) {
-                const commentsSpan = postCard.querySelector('.post-stats span:nth-child(2)');
-                if (commentsSpan) {
-                    commentsSpan.textContent = `${commentsCount} 条评论`;
+        async function likePost(postId, button) {
+            try {
+                const likeData = {
+                    userId: userId,
+                    postId: postId
+                };
+                
+                const response = await axios.post('http://localhost:8080/api/community/likes/toggle', likeData);
+                
+                if (response.data) {
+                    // 重新加载帖子列表以更新点赞状态
+                    loadPosts();
+                } else {
+                    throw new Error('操作失败');
                 }
+            } catch (error) {
+                console.error('点赞操作失败:', error);
+                showAlert(`操作失败: ${error.message}`, 'error');
             }
-            
-            // 更新社区统计
-            calculateStatsFromPosts();
         }
-    } catch (error) {
-        console.error('更新评论数失败:', error);
-        // 即使更新失败，也尝试重新计算统计
-        calculateStatsFromPosts();
-    }
-}
 
         // 切换评论显示/隐藏
         function toggleComments(postId) {
@@ -1850,29 +1719,29 @@ async function updatePostCommentsCount(postId) {
             }
         }
 
-        // 加载评论
-        async function loadComments(postId) {
-            try {
-                const response = await communityAPI.getPostComments(postId);
-                
-                if (response.code === 200) {
-                    renderComments(postId, response.data);
-                } else {
-                    throw new Error(response.msg || '获取评论失败');
-                }
-            } catch (error) {
-                console.error('加载评论失败:', error);
-                // 显示空状态
-                const commentList = document.getElementById(`comment-list-${postId}`);
-                if (commentList) {
-                    commentList.innerHTML = `
-                        <div class="empty-state" style="padding: 1rem;">
-                            <p>加载评论失败</p>
-                        </div>
-                    `;
-                }
-            }
+       // 加载评论
+async function loadComments(postId) {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/posts/${postId}/comments`);
+        
+        if (response.data && response.data.code === 200) {
+            renderComments(postId, response.data.data);
+        } else {
+            throw new Error(response.data.msg || '获取评论失败');
         }
+    } catch (error) {
+        console.error('加载评论失败:', error);
+        // 显示空状态
+        const commentList = document.getElementById(`comment-list-${postId}`);
+        if (commentList) {
+            commentList.innerHTML = `
+                <div class="empty-state" style="padding: 1rem;">
+                    <p>加载评论失败</p>
+                </div>
+            `;
+        }
+    }
+}
 
         // 渲染评论
         function renderComments(postId, comments) {
@@ -1914,95 +1783,99 @@ async function updatePostCommentsCount(postId) {
         }
 
         // 提交评论
-        async function submitComment(postId) {
-            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-            if (!currentUser || !currentUser.id) {
-                showAlert('请先登录后再评论', 'error');
-                return;
-            }
-
-            const commentsSection = document.getElementById(`comments-${postId}`);
-            const commentInput = commentsSection.querySelector('.comment-input');
-            const commentText = commentInput.value.trim();
+async function submitComment(postId) {
+    const commentsSection = document.getElementById(`comments-${postId}`);
+    const commentInput = commentsSection.querySelector('.comment-input');
+    const commentText = commentInput.value.trim();
+    
+    if (!commentText) {
+        showAlert('请输入评论内容！', 'error');
+        return;
+    }
+    
+    try {
+        // 构建请求数据
+        const commentData = {
+            postId: postId,
+            userId: userId,
+            userName: userName,
+            content: commentText
+        };
+        
+        // 调用API发布评论
+        const response = await axios.post(`${API_BASE_URL}/comments`, commentData);
+        
+        if (response.data && response.data.code === 200) {
+            showAlert('评论发布成功！', 'success');
             
-            if (!commentText) {
-                showAlert('请输入评论内容！', 'error');
-                return;
-            }
+            // 清空评论输入框
+            commentInput.value = '';
             
-            try {
-                // 构建请求数据
-                const commentData = {
-                    postId: postId,
-                    userId: currentUser.id,
-                    userName: currentUser.username || '用户',
-                    content: commentText,
-                    status: 1
-                };
-                
-                // 调用API发布评论
-                const response = await communityAPI.createComment(commentData);
-                
-                if (response.code === 200) {
-                    showAlert('评论发布成功！', 'success');
-                    
-                    // 清空评论输入框
-                    commentInput.value = '';
-                    
-                    // 重新加载评论
-                    await loadComments(postId);
-                    
-                    // 更新帖子评论数
-                    await updatePostCommentsCount(postId);
-                } else {
-                    throw new Error(response.msg || '评论失败');
-                }
-            } catch (error) {
-                console.error('发布评论失败:', error);
-                showAlert(`评论失败: ${error.message}`, 'error');
-            }
+            // 重新加载评论
+            await loadComments(postId);
+            
+            // 重新加载帖子列表以更新评论数
+            loadPosts();
+        } else {
+            throw new Error(response.data.msg || '评论失败');
         }
-
-        // 更新帖子评论数
-        async function updatePostCommentsCount(postId) {
-            try {
-                const response = await communityAPI.getPostComments(postId);
-                
-                if (response.code === 200) {
-                    const comments = response.data;
-                    const commentsCount = Array.isArray(comments) ? comments.length : 0;
-                    
-                    // 更新UI中的评论数
-                    const postCard = document.querySelector(`[data-post-id="${postId}"]`);
-                    if (postCard) {
-                        const commentsSpan = postCard.querySelector('.post-stats span:nth-child(2)');
-                        if (commentsSpan) {
-                            commentsSpan.textContent = `${commentsCount} 条评论`;
-                        }
-                    }
-                    
-                    // 更新社区统计
-                    await loadCommunityStats();
-                }
-            } catch (error) {
-                console.error('更新评论数失败:', error);
-            }
-        }
+    } catch (error) {
+        console.error('发布评论失败:', error);
+        showAlert(`评论失败: ${error.message}`, 'error');
+    }
+}
 
         // 筛选帖子
-        async function filterPosts(filter) {
-            try {
-                currentPage = 1;
-                const response = await communityAPI.getPosts(currentPage, pageSize, filter);
-                
-                if (response.code === 200) {
-                    renderPosts(response.data || []);
-                } else {
-                    throw new Error(response.msg || '筛选失败');
+async function filterPosts(filter) {
+    try {
+        currentPage = 1;
+        let url = `${API_BASE_URL}/posts`;
+        // 如果筛选不是全部，可以加上查询参数，但注意后端是否支持按category筛选
+        // 这里我们先获取所有帖子，然后在前端筛选，因为后端可能没有提供按category筛选的接口
+        const response = await axios.get(url);
+        
+        if (response.data && response.data.code === 200) {
+            let posts = response.data.data;
+            
+            // 前端筛选
+            if (filter !== 'all') {
+                posts = posts.filter(post => post.category === filter);
+            }
+            
+            renderPosts(posts);
+        } else {
+            throw new Error(response.data.msg || '筛选失败');
+        }
+    } catch (error) {
+        console.error('筛选帖子失败:', error);
+        showAlert('筛选失败，请重试', 'error');
+    }
+}
+
+        // 设置加载状态
+        function setLoadingState(loading) {
+            const postsList = document.getElementById('postsList');
+            const publishBtn = document.getElementById('publishPostBtn');
+            
+            if (loading) {
+                // 显示加载状态
+                if (postsList) {
+                    postsList.innerHTML = `
+                        <div class="loading-state">
+                            <div class="loading-spinner-large"></div>
+                            <p>加载中...</p>
+                        </div>
+                    `;
                 }
-            } catch (error) {
-                console.error('筛选帖子失败:', error);
-                showAlert('筛选失败，请重试', 'error');
+                
+                if (publishBtn) {
+                    publishBtn.disabled = true;
+                }
+            } else {
+                // 移除加载状态
+                if (publishBtn) {
+                    publishBtn.disabled = false;
+                }
             }
         }
 
@@ -2037,12 +1910,6 @@ async function updatePostCommentsCount(postId) {
             localStorage.removeItem('username');
             localStorage.removeItem('token');
             
-            currentUser = null;
-            isLoggedIn = false;
-            
-            // 更新界面
-            updateUIForGuest();
-            
             showAlert('已成功退出登录！', 'success');
             
             // 重新加载页面以更新状态
@@ -2052,48 +1919,82 @@ async function updatePostCommentsCount(postId) {
         }
 
         // 工具函数：显示提示消息
-        function showAlert(message, type = 'success') {
+        function showAlert(message, type = 'success', duration = 3000) {
+            // 移除现有的提示
+            const existingAlerts = document.querySelectorAll('.custom-alert');
+            existingAlerts.forEach(alert => alert.remove());
+            
             // 创建提示元素
             const alertDiv = document.createElement('div');
-            alertDiv.className = `alert alert-${type}`;
-            alertDiv.textContent = message;
+            alertDiv.className = `custom-alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <div class="alert-content">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
             
             // 设置样式
             alertDiv.style.cssText = `
                 position: fixed;
                 top: 20px;
                 right: 20px;
-                padding: 1rem;
-                border-radius: 12px;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
                 z-index: 9999;
-                animation: slideIn 0.3s ease;
-                max-width: 300px;
+                animation: slideInRight 0.3s ease;
+                max-width: 400px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                background: ${type === 'success' ? '#4CAF50' : '#f44336'};
+                color: white;
+                font-weight: 500;
             `;
             
             // 添加到页面
             document.body.appendChild(alertDiv);
             
-            // 3秒后自动移除
+            // 自动移除
             setTimeout(() => {
-                alertDiv.remove();
-            }, 3000);
-        }
-
-        // 添加动画样式
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes slideIn {
-                from {
-                    transform: translateX(100%);
-                    opacity: 0;
+                if (alertDiv.parentNode) {
+                    alertDiv.style.animation = 'slideOutRight 0.3s ease';
+                    setTimeout(() => alertDiv.remove(), 300);
                 }
-                to {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
+            }, duration);
+            
+            // 添加动画样式
+            if (!document.querySelector('#alert-animations')) {
+                const style = document.createElement('style');
+                style.id = 'alert-animations';
+                style.textContent = `
+                    @keyframes slideInRight {
+                        from {
+                            transform: translateX(100%);
+                            opacity: 0;
+                        }
+                        to {
+                            transform: translateX(0);
+                            opacity: 1;
+                        }
+                    }
+                    @keyframes slideOutRight {
+                        from {
+                            transform: translateX(0);
+                            opacity: 1;
+                        }
+                        to {
+                            transform: translateX(100%);
+                            opacity: 0;
+                        }
+                    }
+                    .alert-content {
+                        display: flex;
+                        align-items: center;
+                        gap: 0.5rem;
+                    }
+                `;
+                document.head.appendChild(style);
             }
-        `;
-        document.head.appendChild(style);
+        }
     </script>
 </body>
 </html>

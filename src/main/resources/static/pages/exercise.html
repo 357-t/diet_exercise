@@ -28,6 +28,7 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             min-height: 100vh;
             color: var(--dark-color);
+            background-color: #f5f7fa;
         }
 
         .container {
@@ -533,7 +534,7 @@
             <div class="page-header">
                 <div>
                     <h1><i class="fas fa-running"></i> 运动记录</h1>
-                    <p>记录您的运动活动，追踪热量消耗和运动时长</p>
+                    <p>记录您的运动活动，系统将自动计算热量消耗</p>
                 </div>
                 <div class="date-selector">
                     <input type="date" id="datePicker" class="form-control">
@@ -595,10 +596,6 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="caloriesBurned">消耗热量 (kcal)</label>
-                        <input type="number" id="caloriesBurned" class="form-control" placeholder="输入消耗热量">
-                    </div>
-                    <div class="form-group">
                         <label for="duration">时长 (分钟)</label>
                         <input type="number" id="duration" class="form-control" placeholder="输入运动时长">
                     </div>
@@ -611,12 +608,12 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="recordDate">日期</label>
-                        <input type="date" id="recordDate" class="form-control">
+                        <label for="caloriesBurned">消耗热量 (kcal)</label>
+                        <input type="number" id="caloriesBurned" class="form-control" placeholder="自动计算" readonly>
                     </div>
                     <div class="form-group">
-                        <label for="recordTime">时间</label>
-                        <input type="time" id="recordTime" class="form-control">
+                        <label for="recordDate">日期</label>
+                        <input type="date" id="recordDate" class="form-control">
                     </div>
                     <div class="form-group">
                         <label for="notes">备注</label>
@@ -834,9 +831,48 @@
                     loadRecordsByDate(this.value);
                 });
             }
+            
+            // 绑定自动计算热量的事件
+            const durationInput = document.getElementById('duration');
+            const exerciseTypeSelect = document.getElementById('exerciseTypeId');
+            const intensitySelect = document.getElementById('intensity');
+            
+            if (durationInput && exerciseTypeSelect && intensitySelect) {
+                // 当时长、运动类型或强度变化时，自动计算热量
+                [durationInput, exerciseTypeSelect, intensitySelect].forEach(element => {
+                    element.addEventListener('change', calculateCalories);
+                });
+            }
         }
 
-                // 加载运动类型
+        // 自动计算热量消耗的函数
+        function calculateCalories() {
+            const duration = parseInt(document.getElementById('duration').value);
+            const exerciseTypeId = document.getElementById('exerciseTypeId').value;
+            const intensity = document.getElementById('intensity').value;
+            const caloriesInput = document.getElementById('caloriesBurned');
+            
+            if (duration && exerciseTypeId) {
+                // 找到选中的运动类型
+                const selectedType = exerciseTypes.find(type => type.id == exerciseTypeId);
+                if (selectedType && selectedType.caloriesPerMinute) {
+                    let calories = selectedType.caloriesPerMinute * duration;
+                    
+                    // 根据强度调整
+                    if (intensity === '中等强度') {
+                        calories *= 1.2;
+                    } else if (intensity === '高强度') {
+                        calories *= 1.5;
+                    }
+                    
+                    caloriesInput.value = Math.round(calories);
+                }
+            } else {
+                caloriesInput.value = '';
+            }
+        }
+
+        // 加载运动类型
         async function loadExerciseTypes() {
             try {
                 const response = await exerciseTypesAPI.getAllTypes();
@@ -930,7 +966,6 @@
                     duration: 30,
                     intensity: '中等强度',
                     recordDate: new Date().toISOString().split('T')[0],
-                    recordTime: '07:30:00',
                     notes: '公园晨跑，感觉良好'
                 },
                 {
@@ -940,7 +975,6 @@
                     duration: 45,
                     intensity: '低强度',
                     recordDate: new Date().toISOString().split('T')[0],
-                    recordTime: '19:00:00',
                     notes: '晚间放松瑜伽'
                 }
             ];
@@ -976,10 +1010,6 @@
             }
             
             exerciseRecordsList.innerHTML = records.map(record => {
-                const recordTime = record.recordTime ? 
-                    record.recordTime.slice(0, 5) : 
-                    (record.createdAt ? new Date(record.createdAt).toTimeString().slice(0,5) : '--:--');
-                
                 return `
                     <div class="record-item" data-exercise-type="${record.exerciseName}">
                         <div class="record-info">
@@ -990,7 +1020,6 @@
                             <div class="record-details">
                                 <span>时长: ${record.duration}分钟</span>
                                 <span>强度: ${record.intensity}</span>
-                                <span>${recordTime}</span>
                                 ${record.notes ? `<span>备注: ${record.notes}</span>` : ''}
                             </div>
                         </div>
@@ -1036,25 +1065,23 @@
             const duration = document.getElementById('duration').value;
             const intensity = document.getElementById('intensity').value;
             const recordDate = document.getElementById('recordDate').value;
-            const recordTime = document.getElementById('recordTime').value;
             const notes = document.getElementById('notes').value;
             
-            if (!exerciseName || !caloriesBurned || !duration) {
-                showAlert('请至少填写运动名称、消耗热量和时长！', 'error');
+            if (!exerciseName || !duration) {
+                showAlert('请至少填写运动名称和时长！', 'error');
                 return;
             }
             
             try {
-                // 构建请求数据
+                // 构建请求数据（移除了 recordTime）
                 const recordData = {
                     userId: currentUser.id,
                     exerciseName: exerciseName,
                     exerciseTypeId: exerciseTypeId ? parseInt(exerciseTypeId) : null,
-                    caloriesBurned: parseFloat(caloriesBurned),
+                    caloriesBurned: caloriesBurned ? parseFloat(caloriesBurned) : 0,
                     duration: parseInt(duration),
                     intensity: intensity,
                     recordDate: recordDate,
-                    recordTime: recordTime ? `${recordDate}T${recordTime}:00.000Z` : null,
                     notes: notes || ''
                 };
                 
@@ -1079,8 +1106,9 @@
                     
                     // 清空表单
                     document.getElementById('exerciseName').value = '';
-                    document.getElementById('caloriesBurned').value = '';
+                    document.getElementById('exerciseTypeId').value = '';
                     document.getElementById('duration').value = '';
+                    document.getElementById('caloriesBurned').value = '';
                     document.getElementById('notes').value = '';
                     
                     // 重新加载记录列表

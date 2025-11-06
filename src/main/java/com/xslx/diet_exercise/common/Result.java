@@ -40,4 +40,7 @@ public class Result<T> implements Serializable {
         this.map.put(key, value);
         return this;
     }
+    public static <T> Result<T> success(String msg, T data) {
+        return new Result<>(ResponseCode.SUCCESS.getCode(), msg, data);
+    }
 }

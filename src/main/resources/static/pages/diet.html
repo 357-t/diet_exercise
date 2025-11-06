@@ -495,6 +495,1189 @@
             opacity: 0.6;
             cursor: not-allowed;
         }
+     * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --danger-color: #f44336;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark-color);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 用户认证区域 */
+        .auth-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            padding: 2rem;
+        }
+
+        /* 页面标题和描述 */
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.calorie-intake { background: var(--accent-color); }
+        .stat-icon.protein { background: var(--primary-color); }
+        .stat-icon.carbs { background: var(--secondary-color); }
+        .stat-icon.fat { background: var(--danger-color); }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 记录表单 */
+        .record-form {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #3d8b40;
+            transform: translateY(-2px);
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        /* 记录列表 */
+        .records-section {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--light-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .record-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .record-item {
+            padding: 1.5rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-info {
+            flex: 1;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .record-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .calorie-badge {
+            background: var(--accent-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .record-details {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--dark-color);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            color: var(--primary-color);
+        }
+
+        /* 用户下拉菜单 */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-name {
+            cursor: pointer;
+            color: var(--primary-color);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            min-width: 140px;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* 显示下拉菜单时 */
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .record-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .record-actions {
+                align-self: flex-end;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-options {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* 消息提示 */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* 加载指示器 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* 新增样式：食物搜索下拉框 */
+        .food-search-container {
+            position: relative;
+        }
+
+        .food-search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: var(--box-shadow);
+            display: none;
+        }
+
+        .food-search-result {
+            padding: 0.75rem;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+        }
+
+        .food-search-result:hover {
+            background: var(--light-color);
+        }
+
+        .food-search-result:last-child {
+            border-bottom: none;
+        }
+
+        .food-info {
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .nutrition-calculated {
+            background-color: #f0f9ff;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-top: 1rem;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .nutrition-values {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .nutrition-value {
+            text-align: center;
+            padding: 0.5rem;
+            background: white;
+            border-radius: var(--border-radius);
+            border: 1px solid #e0e0e0;
+        }
+
+        .nutrition-value .label {
+            font-size: 0.75rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .nutrition-value .value {
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+    * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --danger-color: #f44336;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 导航栏样式 */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark-color);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 用户认证区域 */
+        .auth-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            padding: 2rem;
+        }
+
+        /* 页面标题和描述 */
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.calorie-intake { background: var(--accent-color); }
+        .stat-icon.protein { background: var(--primary-color); }
+        .stat-icon.carbs { background: var(--secondary-color); }
+        .stat-icon.fat { background: var(--danger-color); }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 记录表单 */
+        .record-form {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            margin-bottom: 1.5rem;
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #3d8b40;
+            transform: translateY(-2px);
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        /* 记录列表 */
+        .records-section {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            color: var(--dark-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--light-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .record-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .record-item {
+            padding: 1.5rem;
+            background: var(--light-color);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-info {
+            flex: 1;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .record-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .calorie-badge {
+            background: var(--accent-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .record-details {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--dark-color);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            color: var(--primary-color);
+        }
+
+        /* 用户下拉菜单 */
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-name {
+            cursor: pointer;
+            color: var(--primary-color);
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 120%;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            min-width: 140px;
+            overflow: hidden;
+            z-index: 999;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* 显示下拉菜单时 */
+        .dropdown-menu.show {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .record-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .record-actions {
+                align-self: flex-end;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-options {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* 消息提示 */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* 加载指示器 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* 新增样式：食物搜索下拉框 */
+        .food-search-container {
+            position: relative;
+        }
+
+        .food-search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: var(--box-shadow);
+            display: none;
+        }
+
+        .food-search-result {
+            padding: 0.75rem;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+        }
+
+        .food-search-result:hover {
+            background: var(--light-color);
+        }
+
+        .food-search-result:last-child {
+            border-bottom: none;
+        }
+
+        .food-info {
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        /* 计算后的营养值表格样式 */
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .nutrition-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nutrition-field label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+
+        .nutrition-value {
+            padding: 0.75rem;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+
+        /* 食物选择下拉列表样式 */
+        .food-select-container {
+            position: relative;
+        }
+
+        .food-select-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: var(--box-shadow);
+            display: none;
+        }
+
+        .food-option {
+            padding: 0.75rem;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .food-option:hover {
+            background: var(--light-color);
+        }
+
+        .food-option:last-child {
+            border-bottom: none;
+        }
+
+        .food-option-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .food-option-details {
+            font-size: 0.75rem;
+            color: #666;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .food-option-detail {
+            background: #e9ecef;
+            padding: 0.125rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+        }
     </style>
 </head>
 <body>
@@ -584,14 +1767,18 @@
             <div class="record-form">
                 <h2 class="form-title"><i class="fas fa-plus-circle"></i> 添加饮食记录</h2>
                 <div class="form-grid">
-                    <div class="form-group">
-                        <label for="foodName">食物名称</label>
-                        <input type="text" id="foodName" class="form-control" placeholder="输入食物名称">
+                    <!-- 修改：食物选择下拉列表 -->
+                    <div class="form-group food-select-container">
+                        <label for="foodSelect">选择食物</label>
+                        <input type="text" id="foodSelect" class="form-control" placeholder="输入食物名称搜索或点击选择..." readonly>
+                        <div id="foodSelectDropdown" class="food-select-dropdown"></div>
                     </div>
+                    
                     <div class="form-group">
-                        <label for="calories">热量 (kcal)</label>
-                        <input type="number" id="calories" class="form-control" placeholder="输入热量">
+                        <label for="quantity">分量 (克)</label>
+                        <input type="number" id="quantity" class="form-control" placeholder="输入分量克数" min="0" step="1">
                     </div>
+                    
                     <div class="form-group">
                         <label for="mealType">餐次</label>
                         <select id="mealType" class="form-control">
@@ -601,31 +1788,43 @@
                             <option value="加餐">加餐</option>
                         </select>
                     </div>
+                    
                     <div class="form-group">
                         <label for="foodTime">时间</label>
                         <input type="time" id="foodTime" class="form-control">
                     </div>
-                    <div class="form-group">
-                        <label for="protein">蛋白质 (g)</label>
-                        <input type="number" id="protein" class="form-control" placeholder="输入蛋白质含量">
+                    
+                    <!-- 隐藏的字段，用于存储选中的食物ID -->
+                    <input type="hidden" id="selectedFoodId">
+                </div>
+
+                <!-- 计算后的营养值表格 - 放在下面一排 -->
+                <div id="nutritionGrid" class="nutrition-grid" style="display: none;">
+                    <div class="nutrition-field">
+                        <label>热量 (kcal)</label>
+                        <div id="calculatedCalories" class="nutrition-value">0</div>
                     </div>
-                    <div class="form-group">
-                        <label for="carbs">碳水化合物 (g)</label>
-                        <input type="number" id="carbs" class="form-control" placeholder="输入碳水化合物含量">
+                    <div class="nutrition-field">
+                        <label>蛋白质 (g)</label>
+                        <div id="calculatedProtein" class="nutrition-value">0</div>
                     </div>
-                    <div class="form-group">
-                        <label for="fat">脂肪 (g)</label>
-                        <input type="number" id="fat" class="form-control" placeholder="输入脂肪含量">
+                    <div class="nutrition-field">
+                        <label>碳水化合物 (g)</label>
+                        <div id="calculatedCarbs" class="nutrition-value">0</div>
                     </div>
-                    <div class="form-group">
-                        <label for="portion">份量</label>
-                        <input type="text" id="portion" class="form-control" placeholder="例: 1碗, 200g">
+                    <div class="nutrition-field">
+                        <label>脂肪 (g)</label>
+                        <div id="calculatedFat" class="nutrition-value">0</div>
                     </div>
                 </div>
+                
                 <button class="btn btn-block" id="addFoodBtn">
                     <span id="addBtnText">添加记录</span>
                     <span id="addBtnLoading" class="loading" style="display: none;"></span>
                 </button>
+                <button class="btn" id="cancelEditBtn" style="background: var(--danger-color); display: none;">
+        取消编辑
+    </button>
             </div>
 
             <!-- 记录列表 -->
@@ -650,11 +1849,15 @@
 
     <script>
         // API基础URL - 根据您的实际后端地址修改
-        const API_BASE_URL = 'http://localhost:8080/api';
-        
+        const API_BASE_URL = 'http://localhost:8080';
+        // 在全局变量部分添加
+        let currentEditId = null; // 当前编辑的记录ID
+        let isEditMode = false;   // 是否处于编辑模式
         // 全局变量
         let currentUser = null;
         let isLoggedIn = false;
+        let selectedFood = null;
+        let allFoods = []; // 存储所有食物数据
         
         // 页面加载时执行
         document.addEventListener('DOMContentLoaded', function() {
@@ -675,7 +1878,232 @@
             
             // 加载用户饮食记录
             loadUserDietRecords();
+            
+            // 初始化食物选择功能
+            initFoodSelect();
+            
+            // 加载所有食物数据
+            loadAllFoods();
         });
+
+        // 加载所有食物数据
+        async function loadAllFoods() {
+            try {
+                showAlert('正在加载食物数据...', 'success');
+                const response = await apiGet('/user/food-library/list?pageSize=1000');
+                
+                if (response.code === 200 && response.data && response.data.records) {
+                    allFoods = response.data.records;
+                    populateFoodDropdown();
+                    showAlert('食物数据加载完成', 'success');
+                } else {
+                    throw new Error('获取食物数据失败');
+                }
+            } catch (error) {
+                console.error('加载食物数据失败:', error);
+                showAlert('加载食物数据失败，使用默认数据', 'error');
+                // 使用默认数据作为备用
+                allFoods = getDefaultFoods();
+                populateFoodDropdown();
+            }
+        }
+
+        // 获取默认食物数据（备用）
+        function getDefaultFoods() {
+            return [
+                {
+                    id: 1,
+                    name: '鸡胸肉',
+                    category: '蛋白质类',
+                    calories: 165,
+                    protein: 31,
+                    carbs: 0,
+                    fat: 3.6,
+                    calories_per_gram: 1.65,
+                    protein_per_gram: 0.31,
+                    carbs_per_gram: 0,
+                    fat_per_gram: 0.036
+                },
+                {
+                    id: 2,
+                    name: '米饭',
+                    category: '主食类',
+                    calories: 130,
+                    protein: 2.7,
+                    carbs: 28,
+                    fat: 0.3,
+                    calories_per_gram: 1.3,
+                    protein_per_gram: 0.027,
+                    carbs_per_gram: 0.28,
+                    fat_per_gram: 0.003
+                },
+                {
+                    id: 3,
+                    name: '苹果',
+                    category: '水果类',
+                    calories: 52,
+                    protein: 0.3,
+                    carbs: 14,
+                    fat: 0.2,
+                    calories_per_gram: 0.52,
+                    protein_per_gram: 0.003,
+                    carbs_per_gram: 0.14,
+                    fat_per_gram: 0.002
+                },
+                {
+                    id: 4,
+                    name: '鸡蛋',
+                    category: '蛋白质类',
+                    calories: 155,
+                    protein: 13,
+                    carbs: 1.1,
+                    fat: 11,
+                    calories_per_gram: 1.55,
+                    protein_per_gram: 0.13,
+                    carbs_per_gram: 0.011,
+                    fat_per_gram: 0.11
+                },
+                {
+                    id: 5,
+                    name: '牛奶',
+                    category: '乳制品',
+                    calories: 61,
+                    protein: 3.2,
+                    carbs: 4.8,
+                    fat: 3.3,
+                    calories_per_gram: 0.61,
+                    protein_per_gram: 0.032,
+                    carbs_per_gram: 0.048,
+                    fat_per_gram: 0.033
+                }
+            ];
+        }
+
+        // 填充食物下拉列表
+        function populateFoodDropdown() {
+            const dropdown = document.getElementById('foodSelectDropdown');
+            
+            if (allFoods.length === 0) {
+                dropdown.innerHTML = '<div class="food-option">暂无食物数据</div>';
+                return;
+            }
+            
+            // 按分类分组
+            const foodsByCategory = {};
+            allFoods.forEach(food => {
+                if (!foodsByCategory[food.category]) {
+                    foodsByCategory[food.category] = [];
+                }
+                foodsByCategory[food.category].push(food);
+            });
+            
+            let dropdownHTML = '';
+            
+            // 按分类显示食物
+            Object.keys(foodsByCategory).sort().forEach(category => {
+                dropdownHTML += `<div style="padding: 0.5rem; background: #f8f9fa; font-weight: 600; font-size: 0.875rem;">${category}</div>`;
+                
+                foodsByCategory[category].forEach(food => {
+                    dropdownHTML += `
+                        <div class="food-option" data-food-id="${food.id}">
+                            <div class="food-option-name">${food.name}</div>
+                            <div class="food-option-details">
+                                <span class="food-option-detail">${food.calories} kcal/100g</span>
+                                <span class="food-option-detail">蛋白质: ${food.protein}g</span>
+                                <span class="food-option-detail">碳水: ${food.carbs}g</span>
+                                <span class="food-option-detail">脂肪: ${food.fat}g</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+            
+            dropdown.innerHTML = dropdownHTML;
+            
+            // 绑定点击事件
+            document.querySelectorAll('.food-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const foodId = this.getAttribute('data-food-id');
+                    const food = allFoods.find(f => f.id == foodId);
+                    selectFood(food);
+                });
+            });
+        }
+
+        // 初始化食物选择功能
+        function initFoodSelect() {
+            const foodSelect = document.getElementById('foodSelect');
+            const dropdown = document.getElementById('foodSelectDropdown');
+            const quantityInput = document.getElementById('quantity');
+            
+            // 点击输入框显示下拉列表
+            foodSelect.addEventListener('click', function() {
+                dropdown.style.display = 'block';
+            });
+            
+            // 点击其他地方关闭下拉列表
+            document.addEventListener('click', function(e) {
+                if (!foodSelect.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.style.display = 'none';
+                }
+            });
+            
+            // 分量输入变化时重新计算营养值
+            quantityInput.addEventListener('input', function() {
+                if (selectedFood && this.value) {
+                    calculateNutrition(parseFloat(this.value));
+                } else {
+                    hideNutritionInfo();
+                }
+            });
+        }
+        
+        // 选择食物
+        function selectFood(food) {
+            selectedFood = food;
+            document.getElementById('foodSelect').value = food.name;
+            document.getElementById('selectedFoodId').value = food.id;
+            document.getElementById('foodSelectDropdown').style.display = 'none';
+            
+            // 如果有分量值，计算营养
+            const quantity = document.getElementById('quantity').value;
+            if (quantity) {
+                calculateNutrition(parseFloat(quantity));
+            }
+            
+            showAlert(`已选择: ${food.name}`, 'success');
+        }
+        
+        // 计算营养值
+        function calculateNutrition(quantity) {
+            if (!selectedFood) return;
+            
+            // 计算每克的营养值（如果数据库没有存储每克的值，则使用每100g的值除以100）
+            const caloriesPerGram = selectedFood.calories_per_gram || (selectedFood.calories / 100);
+            const proteinPerGram = selectedFood.protein_per_gram || (selectedFood.protein / 100);
+            const carbsPerGram = selectedFood.carbs_per_gram || (selectedFood.carbs / 100);
+            const fatPerGram = selectedFood.fat_per_gram || (selectedFood.fat / 100);
+            
+            // 计算总营养值
+            const totalCalories = caloriesPerGram * quantity;
+            const totalProtein = proteinPerGram * quantity;
+            const totalCarbs = carbsPerGram * quantity;
+            const totalFat = fatPerGram * quantity;
+            
+            // 更新显示
+            document.getElementById('calculatedCalories').textContent = totalCalories.toFixed(1);
+            document.getElementById('calculatedProtein').textContent = totalProtein.toFixed(1);
+            document.getElementById('calculatedCarbs').textContent = totalCarbs.toFixed(1);
+            document.getElementById('calculatedFat').textContent = totalFat.toFixed(1);
+            
+            // 显示营养信息区域
+            document.getElementById('nutritionGrid').style.display = 'grid';
+        }
+        
+        // 隐藏营养信息
+        function hideNutritionInfo() {
+            document.getElementById('nutritionGrid').style.display = 'none';
+        }
 
         // API请求工具函数
         // 获取请求头
@@ -760,27 +2188,16 @@
         // 饮食记录相关的API调用
         const dietAPI = {
             // 添加饮食记录
-            addRecord: (recordData) => apiPost('/diet/record', recordData),
+            addRecord: (recordData) => apiPost('/api/diet/record', recordData),
             
             // 更新饮食记录
-            updateRecord: (id, recordData) => apiPut(`/diet/record/${id}`, recordData),
+            updateRecord: (id, recordData) => apiPut(`/api/diet/record/${id}`, recordData),
             
             // 删除饮食记录
-            deleteRecord: (id) => apiDelete(`/diet/record/${id}`),
+            deleteRecord: (id) => apiDelete(`/api/diet/record/${id}`),
             
             // 获取用户饮食记录
-            getUserRecords: (userId) => apiGet(`/diet/records/${userId}`),
-            
-            // 获取今日营养统计
-            getTodayNutrition: (userId) => apiGet(`/nutrition/today/${userId}`),
-            
-            // 获取日期范围营养统计
-            getNutritionByRange: (userId, startDate, endDate) => 
-                apiGet(`/nutrition/range/${userId}?startDate=${startDate}&endDate=${endDate}`),
-            
-            // 获取营养趋势
-            getNutritionTrend: (userId, days) => 
-                apiGet(`/nutrition/trend/${userId}?days=${days}`)
+            getUserRecords: (userId) => apiGet(`/api/diet/records/${userId}`)
         };
 
         // 检查用户登录状态
@@ -849,7 +2266,11 @@
                     logout();
                 });
             }
-            
+            // 添加取消编辑按钮（在表单中添加这个按钮）
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        if (cancelEditBtn) {
+            cancelEditBtn.addEventListener('click', cancelEdit);
+        }
             // 绑定添加食物按钮
             const addFoodBtn = document.getElementById('addFoodBtn');
             if (addFoodBtn) {
@@ -882,81 +2303,45 @@
         }
 
         // 加载用户饮食记录
-        // ... 之前的代码 ...
-
-// 修改后的 loadUserDietRecords 函数
-async function loadUserDietRecords() {
-    try {
-        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        if (!currentUser || !currentUser.id) {
-            console.log('用户未登录，使用演示数据');
-            initDemoData();
-            return;
-        }
-
-        showAlert('正在加载饮食记录...', 'success');
-        
-        // 调用API获取用户饮食记录
-        const response = await dietAPI.getUserRecords(currentUser.id);
-        
-        console.log('API响应:', response);
-        
-        if (response.code === 200) {
-            // 如果返回的是数组，直接使用
-            if (Array.isArray(response.data)) {
-                renderDietRecords(response.data);
-                updateStats(response.data);
-            } 
-            // 如果返回的是字符串（说明后端还未修改），则使用模拟数据
-            else if (typeof response.data === 'string') {
-                console.warn('后端返回的是字符串，使用模拟数据');
-                initDemoData();
-            }
-            // 其他情况使用空数组
-            else {
-                console.warn('无法解析响应数据格式，使用空数组');
-                renderDietRecords([]);
-            }
-        } else {
-            throw new Error(response.msg || '获取数据失败');
-        }
-    } catch (error) {
-        console.error('加载饮食记录失败:', error);
-        showAlert('加载失败，使用演示数据', 'error');
-        initDemoData();
-    }
-}
-
-// ... 其余的JavaScript代码 ...
-
-        // 在API工具函数中添加一个模拟数据函数作为备用
-        async function getUserRecordsWithFallback(userId) {
+        async function loadUserDietRecords() {
             try {
-                const response = await dietAPI.getUserRecords(userId);
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.id) {
+                    console.log('用户未登录，使用演示数据');
+                    initDemoData();
+                    return;
+                }
+
+                showAlert('正在加载饮食记录...', 'success');
+                
+                // 调用API获取用户饮食记录
+                const response = await dietAPI.getUserRecords(currentUser.id);
+                
                 console.log('API响应:', response);
                 
-                // 检查响应结构
-                if (response && response.code === 200) {
-                    // 如果data是数组，直接返回
+                if (response.code === 200) {
+                    // 如果返回的是数组，直接使用
                     if (Array.isArray(response.data)) {
-                        return response.data;
+                        renderDietRecords(response.data);
+                        updateStats(response.data);
+                    } 
+                    // 如果返回的是字符串（说明后端还未修改），则使用模拟数据
+                    else if (typeof response.data === 'string') {
+                        console.warn('后端返回的是字符串，使用模拟数据');
+                        initDemoData();
                     }
-                    // 如果data是对象但包含records字段
-                    else if (response.data && Array.isArray(response.data.records)) {
-                        return response.data.records;
-                    }
-                    // 其他情况返回空数组
+                    // 其他情况使用空数组
                     else {
                         console.warn('无法解析响应数据格式，使用空数组');
-                        return [];
+                        renderDietRecords([]);
                     }
                 } else {
                     throw new Error(response.msg || '获取数据失败');
                 }
             } catch (error) {
-                console.error('获取用户记录失败:', error);
-                // 返回模拟数据作为备用
-                return getMockDietRecords();
+                console.error('加载饮食记录失败:', error);
+                showAlert('加载失败，使用演示数据', 'error');
+                initDemoData();
             }
         }
 
@@ -1071,100 +2456,125 @@ async function loadUserDietRecords() {
         }
 
         // 添加饮食记录
-        async function addFoodRecord() {
-            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-            if (!currentUser || !currentUser.id) {
-                showAlert('请先登录后再添加记录', 'error');
-                return;
-            }
+// 修改现有的 addFoodRecord 函数
+async function addFoodRecord() {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser || !currentUser.id) {
+        showAlert('请先登录后再操作', 'error');
+        return;
+    }
 
-            const foodName = document.getElementById('foodName').value;
-            const calories = document.getElementById('calories').value;
-            const mealType = document.getElementById('mealType').value;
-            const foodTime = document.getElementById('foodTime').value;
-            const protein = document.getElementById('protein').value;
-            const carbs = document.getElementById('carbs').value;
-            const fat = document.getElementById('fat').value;
-            const portion = document.getElementById('portion').value;
-            
-            if (!foodName || !calories) {
-                showAlert('请至少填写食物名称和热量！', 'error');
-                return;
-            }
-            
-            try {
-                // 修复日期格式问题 - 使用ISO格式
-                const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-                
-                // 构建请求数据
-                const recordData = {
-                    userId: currentUser.id,
-                    foodName: foodName,
-                    calories: parseFloat(calories),
-                    protein: protein ? parseFloat(protein) : 0,
-                    carbs: carbs ? parseFloat(carbs) : 0,
-                    fat: fat ? parseFloat(fat) : 0,
-                    mealType: mealType,
-                    portion: portion || '1份',
-                    quantity: 1, // 默认数量
-                    unit: '份', // 默认单位
-                    recordDate: today,
-                    // 修复：将时间格式改为后端可接受的格式
-                    recordTime: foodTime ? `${today}T${foodTime}:00.000Z` : null,
-                    notes: ''
-                };
-                
-                console.log('发送的数据:', recordData);
-                
-                // 显示加载状态
-                const addBtn = document.getElementById('addFoodBtn');
-                const addBtnText = document.getElementById('addBtnText');
-                const addBtnLoading = document.getElementById('addBtnLoading');
-                
-                addBtn.disabled = true;
-                addBtnText.textContent = '添加中...';
-                addBtnLoading.style.display = 'inline-block';
-                
-                showAlert('正在添加记录...', 'success');
-                
-                // 调用API添加记录
-                const response = await dietAPI.addRecord(recordData);
-                
-                if (response.code === 200) {
-                    showAlert('饮食记录已添加！', 'success');
-                    
-                    // 清空表单
-                    document.getElementById('foodName').value = '';
-                    document.getElementById('calories').value = '';
-                    document.getElementById('protein').value = '';
-                    document.getElementById('carbs').value = '';
-                    document.getElementById('fat').value = '';
-                    document.getElementById('portion').value = '';
-                    
-                    // 重新加载记录列表
-                    await loadUserDietRecords();
-                } else {
-                    throw new Error(response.msg || '添加失败');
-                }
-            } catch (error) {
-                console.error('添加饮食记录失败:', error);
-                // 提供更详细的错误信息
-                let errorMessage = error.message;
-                if (errorMessage.includes('recordTime')) {
-                    errorMessage = '时间格式错误，请确保使用正确的时间格式';
-                }
-                showAlert(`添加失败: ${errorMessage}`, 'error');
-            } finally {
-                // 恢复按钮状态
-                const addBtn = document.getElementById('addFoodBtn');
-                const addBtnText = document.getElementById('addBtnText');
-                const addBtnLoading = document.getElementById('addBtnLoading');
-                
-                addBtn.disabled = false;
-                addBtnText.textContent = '添加记录';
-                addBtnLoading.style.display = 'none';
-            }
+    const foodId = document.getElementById('selectedFoodId').value;
+    const quantity = document.getElementById('quantity').value;
+    const mealType = document.getElementById('mealType').value;
+    const foodTime = document.getElementById('foodTime').value;
+    
+    if (!selectedFood || !foodId) {
+        showAlert('请先选择食物！', 'error');
+        return;
+    }
+    
+    if (!quantity || quantity <= 0) {
+        showAlert('请输入有效的分量！', 'error');
+        return;
+    }
+    
+    try {
+        // 计算营养值
+        const quantityNum = parseFloat(quantity);
+        const caloriesPerGram = selectedFood.calories_per_gram || (selectedFood.calories / 100);
+        const proteinPerGram = selectedFood.protein_per_gram || (selectedFood.protein / 100);
+        const carbsPerGram = selectedFood.carbs_per_gram || (selectedFood.carbs / 100);
+        const fatPerGram = selectedFood.fat_per_gram || (selectedFood.fat / 100);
+        
+        const totalCalories = caloriesPerGram * quantityNum;
+        const totalProtein = proteinPerGram * quantityNum;
+        const totalCarbs = carbsPerGram * quantityNum;
+        const totalFat = fatPerGram * quantityNum;
+        
+        // 修复日期格式问题
+        const today = new Date().toISOString().split('T')[0];
+        
+        // 构建完整的日期时间格式
+        let recordTime = null;
+        if (foodTime) {
+            const dateTimeString = `${today}T${foodTime}:00.000Z`;
+            recordTime = new Date(dateTimeString).toISOString();
         }
+        
+        // 构建请求数据
+        const recordData = {
+            userId: currentUser.id,
+            foodName: selectedFood.name,
+            foodId: parseInt(foodId),
+            calories: parseFloat(totalCalories.toFixed(2)),
+            protein: parseFloat(totalProtein.toFixed(2)),
+            carbs: parseFloat(totalCarbs.toFixed(2)),
+            fat: parseFloat(totalFat.toFixed(2)),
+            mealType: mealType,
+            portion: `${quantity}g`,
+            quantity: quantityNum,
+            unit: 'g',
+            recordDate: today,
+            recordTime: recordTime,
+            notes: ''
+        };
+        
+        console.log('发送的数据:', recordData);
+        
+        // 显示加载状态
+        const addBtn = document.getElementById('addFoodBtn');
+        const addBtnText = document.getElementById('addBtnText');
+        const addBtnLoading = document.getElementById('addBtnLoading');
+        
+        addBtn.disabled = true;
+        addBtnText.textContent = isEditMode ? '更新中...' : '添加中...';
+        addBtnLoading.style.display = 'inline-block';
+        
+        showAlert(isEditMode ? '正在更新记录...' : '正在添加记录...', 'success');
+        
+        let response;
+        if (isEditMode) {
+            // 编辑模式：更新记录
+            response = await dietAPI.updateRecord(currentEditId, recordData);
+        } else {
+            // 添加模式：新增记录
+            response = await dietAPI.addRecord(recordData);
+        }
+        
+        if (response.code === 200) {
+            showAlert(isEditMode ? '饮食记录已更新！' : '饮食记录已添加！', 'success');
+            
+            // 清空表单并退出编辑模式
+            resetForm();
+            if (isEditMode) {
+                cancelEdit();
+            }
+            
+            // 重新加载记录列表
+            await loadUserDietRecords();
+        } else {
+            throw new Error(response.msg || (isEditMode ? '更新失败' : '添加失败'));
+        }
+    } catch (error) {
+        console.error('操作失败:', error);
+        let errorMessage = error.message;
+        if (errorMessage.includes('recordTime')) {
+            errorMessage = '时间格式错误，请确保使用正确的时间格式';
+        }
+        showAlert(`${isEditMode ? '更新' : '添加'}失败: ${errorMessage}`, 'error');
+    } finally {
+        // 恢复按钮状态
+        const addBtn = document.getElementById('addFoodBtn');
+        const addBtnText = document.getElementById('addBtnText');
+        const addBtnLoading = document.getElementById('addBtnLoading');
+        
+        addBtn.disabled = false;
+        addBtnText.textContent = isEditMode ? '更新记录' : '添加记录';
+        addBtnLoading.style.display = 'none';
+    }
+}
+
 
         // 编辑记录
         async function editRecord(recordId) {
@@ -1321,6 +2731,92 @@ async function loadUserDietRecords() {
             }
         `;
         document.head.appendChild(style);
+        // 编辑记录
+async function editRecord(recordId) {
+    try {
+        showAlert('正在加载记录详情...', 'success');
+        
+        // 调用API获取记录详情
+        const response = await apiGet(`/api/diet/record/${recordId}`);
+        
+        if (response.code === 200) {
+            const record = response.data;
+            
+            // 进入编辑模式
+            enterEditMode(record);
+            
+            showAlert('记录已加载，可以开始编辑', 'success');
+        } else {
+            throw new Error(response.msg || '获取记录失败');
+        }
+    } catch (error) {
+        console.error('获取记录详情失败:', error);
+        showAlert(`加载记录失败: ${error.message}`, 'error');
+    }
+}
+
+// 进入编辑模式
+function enterEditMode(record) {
+    isEditMode = true;
+    currentEditId = record.id;
+    
+    // 更新表单标题
+    document.querySelector('.form-title').innerHTML = '<i class="fas fa-edit"></i> 编辑饮食记录';
+    
+    // 填充表单数据
+    document.getElementById('foodSelect').value = record.foodName;
+    document.getElementById('selectedFoodId').value = record.foodId;
+    document.getElementById('quantity').value = record.quantity;
+    document.getElementById('mealType').value = record.mealType;
+    
+    // 格式化时间
+    if (record.recordTime) {
+        const time = new Date(record.recordTime);
+        const timeString = time.toTimeString().slice(0,5);
+        document.getElementById('foodTime').value = timeString;
+    }
+    
+    // 查找并设置选中的食物
+    const food = allFoods.find(f => f.id == record.foodId);
+    if (food) {
+        selectedFood = food;
+        calculateNutrition(record.quantity);
+    }
+    
+    // 更新按钮状态
+    document.getElementById('addBtnText').textContent = '更新记录';
+    document.getElementById('cancelEditBtn').style.display = 'block';
+    
+    // 滚动到表单位置
+    document.querySelector('.record-form').scrollIntoView({ behavior: 'smooth' });
+}
+
+// 取消编辑
+function cancelEdit() {
+    isEditMode = false;
+    currentEditId = null;
+    
+    // 重置表单
+    resetForm();
+    
+    // 更新界面
+    document.querySelector('.form-title').innerHTML = '<i class="fas fa-plus-circle"></i> 添加饮食记录';
+    document.getElementById('addBtnText').textContent = '添加记录';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+    
+    showAlert('已取消编辑', 'success');
+}
+
+// 重置表单
+function resetForm() {
+    document.getElementById('foodSelect').value = '';
+    document.getElementById('selectedFoodId').value = '';
+    document.getElementById('quantity').value = '';
+    document.getElementById('mealType').value = '早餐';
+    document.getElementById('foodTime').value = '';
+    selectedFood = null;
+    hideNutritionInfo();
+}
     </script>
 </body>
 </html>

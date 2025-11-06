@@ -1,11 +1,13 @@
 package com.xslx.diet_exercise.controller.admin;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.xslx.diet_exercise.common.Result;
 import com.xslx.diet_exercise.domain.FoodLibrary;
 import com.xslx.diet_exercise.domain.Recipes;
+import com.xslx.diet_exercise.domain.Users;
 import com.xslx.diet_exercise.service.FoodLibraryService;
 import com.xslx.diet_exercise.service.RecipesService;
+import com.xslx.diet_exercise.service.UsersService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,35 +23,57 @@ import java.util.Map;
 public class ManagementStatsController {
 
     @Autowired
-    private RecipesService recipesService;
+    private UsersService usersService;
 
     @Autowired
     private FoodLibraryService foodLibraryService;
 
+    @Autowired
+    private RecipesService recipesService;
+
     /**
-     * 获取系统统计信息
+     * 获取系统概览统计
      */
     @GetMapping("/overview")
-    public Result<Map<String, Object>> getSystemOverview() {
-        Map<String, Object> stats = new HashMap<>();
+    public Result<Map<String, Object>> getOverviewStats() {
+        try {
+            Map<String, Object> stats = new HashMap<>();
 
-        // 食谱统计
-        long totalRecipes = recipesService.count();
-        long activeRecipes = recipesService.count(new LambdaQueryWrapper<Recipes>().eq(Recipes::getStatus, 1));
-        long inactiveRecipes = recipesService.count(new LambdaQueryWrapper<Recipes>().eq(Recipes::getStatus, 0));
+            // 用户统计
+            QueryWrapper<Users> userWrapper = new QueryWrapper<>();
+            long totalUsers = usersService.count(userWrapper);
+            stats.put("totalUsers", totalUsers);
 
-        // 食物库统计
-        long totalFoods = foodLibraryService.count();
-        long activeFoods = foodLibraryService.count(new LambdaQueryWrapper<FoodLibrary>().eq(FoodLibrary::getStatus, 1));
-        long inactiveFoods = foodLibraryService.count(new LambdaQueryWrapper<FoodLibrary>().eq(FoodLibrary::getStatus, 0));
+            QueryWrapper<Users> activeUserWrapper = new QueryWrapper<>();
+            activeUserWrapper.eq("status", 1);
+            long activeUsers = usersService.count(activeUserWrapper);
+            stats.put("activeUsers", activeUsers);
 
-        stats.put("totalRecipes", totalRecipes);
-        stats.put("activeRecipes", activeRecipes);
-        stats.put("inactiveRecipes", inactiveRecipes);
-        stats.put("totalFoods", totalFoods);
-        stats.put("activeFoods", activeFoods);
-        stats.put("inactiveFoods", inactiveFoods);
+            // 食物库统计
+            QueryWrapper<FoodLibrary> foodWrapper = new QueryWrapper<>();
+            long totalFoods = foodLibraryService.count(foodWrapper);
+            stats.put("totalFoods", totalFoods);
 
-        return Result.success(stats);
+            QueryWrapper<FoodLibrary> activeFoodWrapper = new QueryWrapper<>();
+            activeFoodWrapper.eq("status", 1);
+            long activeFoods = foodLibraryService.count(activeFoodWrapper);
+            stats.put("activeFoods", activeFoods);
+
+            // 食谱统计
+            QueryWrapper<Recipes> recipeWrapper = new QueryWrapper<>();
+            long totalRecipes = recipesService.count(recipeWrapper);
+            stats.put("totalRecipes", totalRecipes);
+
+            QueryWrapper<Recipes> activeRecipeWrapper = new QueryWrapper<>();
+            activeRecipeWrapper.eq("status", 1);
+            long activeRecipes = recipesService.count(activeRecipeWrapper);
+            stats.put("activeRecipes", activeRecipes);
+
+            log.info("获取系统概览统计成功: {}", stats);
+            return Result.success(stats);
+        } catch (Exception e) {
+            log.error("获取系统概览统计异常", e);
+            return Result.error("获取统计失败");
+        }
     }
 }

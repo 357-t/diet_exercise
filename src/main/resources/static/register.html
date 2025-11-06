@@ -5,53 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>健康管理系统 - 注册</title>
     <style>
-        /* 样式保持不变 */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
         
-        :root {
-            --primary-color: #4CAF50;
-            --secondary-color: #2196F3;
-            --accent-color: #FF9800;
-            --danger-color: #f44336;
-            --light-color: #f8f9fa;
-            --dark-color: #343a40;
-            --border-radius: 12px;
-            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            --transition: all 0.3s ease;
-        }
-        
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
-            color: var(--dark-color);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 2rem;
         }
         
-        .register-container {
-            width: 100%;
-            max-width: 500px;
-        }
-        
         .register-card {
             background: white;
             padding: 3rem;
-            border-radius: var(--border-radius);
+            border-radius: 12px;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
             width: 100%;
+            max-width: 500px;
         }
         
         .register-title {
             text-align: center;
             margin-bottom: 2rem;
-            color: var(--dark-color);
+            color: #343a40;
             font-size: 2rem;
         }
         
@@ -63,30 +45,30 @@
             display: block;
             margin-bottom: 0.5rem;
             font-weight: 600;
-            color: var(--dark-color);
+            color: #343a40;
         }
         
         .form-control {
             width: 100%;
             padding: 0.75rem 1rem;
             border: 2px solid #e9ecef;
-            border-radius: var(--border-radius);
+            border-radius: 12px;
             font-size: 1rem;
-            transition: var(--transition);
+            transition: all 0.3s ease;
         }
         
         .form-control:focus {
             outline: none;
-            border-color: var(--primary-color);
+            border-color: #4CAF50;
             box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
         }
         
         .form-control.error {
-            border-color: var(--danger-color);
+            border-color: #f44336;
         }
         
         .error-message {
-            color: var(--danger-color);
+            color: #f44336;
             font-size: 0.875rem;
             margin-top: 0.25rem;
             display: none;
@@ -102,40 +84,42 @@
             width: 100%;
             padding: 0.75rem 1.5rem;
             border: none;
-            border-radius: var(--border-radius);
+            border-radius: 12px;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
+            transition: all 0.3s ease;
         }
         
         .btn-primary {
-            background: var(--primary-color);
+            background: #4CAF50;
             color: white;
         }
         
-        .btn-primary:hover {
+        .btn-primary:hover:not(:disabled) {
             background: #45a049;
-            transform: translateY(-2px);
         }
         
-        .btn-secondary {
-            background: #6c757d;
-            color: white;
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .btn-link {
+            background: none;
+            color: #4CAF50;
+            text-decoration: none;
             margin-top: 1rem;
+            padding: 0.5rem;
         }
         
-        .btn-secondary:hover {
-            background: #5a6268;
+        .btn-link:hover {
+            text-decoration: underline;
         }
         
         .alert {
             padding: 1rem;
-            border-radius: var(--border-radius);
+            border-radius: 12px;
             margin-bottom: 1rem;
             display: none;
         }
@@ -171,11 +155,9 @@
             .register-card {
                 padding: 2rem;
             }
-            
             body {
                 padding: 1rem;
             }
-            
             .form-row {
                 grid-template-columns: 1fr;
             }
@@ -183,97 +165,117 @@
     </style>
 </head>
 <body>
-    <div class="register-container">
-        <div class="register-card">
-            <h1 class="register-title">用户注册</h1>
+    <div class="register-card">
+        <h1 class="register-title">用户注册</h1>
+        
+        <!-- 提示消息 -->
+        <div id="alertMessage" class="alert"></div>
+        
+        <!-- 注册表单 -->
+        <form id="registerForm">
+            <div class="form-group">
+                <label class="form-label">用户名 *</label>
+                <input type="text" id="username" class="form-control" 
+                       placeholder="请输入用户名(4-20位字母、数字、下划线)" required>
+                <div class="error-message" id="usernameError"></div>
+            </div>
             
-            <div id="alertMessage" class="alert"></div>
+            <div class="form-group">
+                <label class="form-label">密码 *</label>
+                <input type="password" id="password" class="form-control" 
+                       placeholder="请输入密码(6-20位)" required>
+                <div class="error-message" id="passwordError"></div>
+            </div>
             
-            <form id="registerForm">
+            <div class="form-group">
+                <label class="form-label">确认密码 *</label>
+                <input type="password" id="confirmPassword" class="form-control" 
+                       placeholder="请再次输入密码" required>
+                <div class="error-message" id="confirmPasswordError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">手机号 *</label>
+                <input type="tel" id="phone" class="form-control" 
+                       placeholder="请输入手机号" required>
+                <div class="error-message" id="phoneError"></div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">邮箱</label>
+                <input type="email" id="email" class="form-control" 
+                       placeholder="请输入邮箱(可选)">
+                <div class="error-message" id="emailError"></div>
+            </div>
+            
+            <div class="form-row">
                 <div class="form-group">
-                    <label class="form-label">用户名 *</label>
-                    <input type="text" id="username" class="form-control" 
-                           placeholder="请输入用户名(3-20个字符)" required>
-                    <div class="error-message" id="usernameError"></div>
+                    <label class="form-label">性别</label>
+                    <select id="gender" class="form-control">
+                        <option value="">请选择</option>
+                        <option value="1">男</option>
+                        <option value="2">女</option>
+                    </select>
                 </div>
                 
                 <div class="form-group">
-                    <label class="form-label">密码 *</label>
-                    <input type="password" id="password" class="form-control" 
-                           placeholder="请输入密码(6-20个字符)" required>
-                    <div class="error-message" id="passwordError"></div>
+                    <label class="form-label">身高(cm)</label>
+                    <input type="number" id="height" class="form-control" 
+                           placeholder="请输入身高" step="0.1" min="0">
                 </div>
-                
-                <div class="form-group">
-                    <label class="form-label">确认密码 *</label>
-                    <input type="password" id="confirmPassword" class="form-control" 
-                           placeholder="请再次输入密码" required>
-                    <div class="error-message" id="confirmPasswordError"></div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">手机号 *</label>
-                    <input type="tel" id="phone" class="form-control" 
-                           placeholder="请输入手机号" required>
-                    <div class="error-message" id="phoneError"></div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">邮箱</label>
-                    <input type="email" id="email" class="form-control" 
-                           placeholder="请输入邮箱(可选)">
-                </div>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label">性别</label>
-                        <select id="gender" class="form-control">
-                            <option value="">请选择</option>
-                            <option value="1">男</option>
-                            <option value="2">女</option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="form-label">生日</label>
-                        <input type="date" id="birthDate" class="form-control">
-                    </div>
-                </div>
-                
-                <button type="submit" class="btn btn-primary" id="registerBtn">
-                    <span id="registerText">注册</span>
-                    <span id="registerLoading" class="loading" style="display: none;"></span>
-                </button>
-                
-                <button type="button" class="btn btn-secondary" onclick="location.href='login.html'">
-                    返回登录
-                </button>
-            </form>
-        </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">生日</label>
+                <input type="date" id="birthDate" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">个人简介</label>
+                <textarea id="bio" class="form-control" rows="3" 
+                          placeholder="请输入个人简介(可选)"></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" id="registerBtn">
+                <span id="registerText">注册</span>
+                <span id="registerLoading" class="loading" style="display: none;"></span>
+            </button>
+            
+            <button type="button" class="btn btn-link" onclick="location.href='login.html'">
+                已有账号？立即登录
+            </button>
+        </form>
     </div>
     
     <script>
-        // 修正API基础URL - 与你的后端控制器路径匹配
+        // API基础URL - 与登录页面保持一致
         const API_BASE_URL = 'http://localhost:8080/api/v1/users';
         
+        // 页面加载完成后初始化事件监听
         document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('registerForm').addEventListener('submit', handleRegister);
             
-            // 实时验证 - 添加更多事件监听
-            document.getElementById('username').addEventListener('input', validateUsername);
+            // 实时验证用户名
             document.getElementById('username').addEventListener('blur', validateUsername);
             
-            document.getElementById('password').addEventListener('input', validatePassword);
+            // 实时验证密码
             document.getElementById('password').addEventListener('blur', validatePassword);
-            // 当密码改变时也验证确认密码
-            document.getElementById('password').addEventListener('input', validateConfirmPassword);
             
-            document.getElementById('confirmPassword').addEventListener('input', validateConfirmPassword);
+            // 实时验证确认密码
             document.getElementById('confirmPassword').addEventListener('blur', validateConfirmPassword);
             
-            document.getElementById('phone').addEventListener('input', validatePhone);
+            // 实时验证手机号
             document.getElementById('phone').addEventListener('blur', validatePhone);
+            
+            // 实时验证邮箱
+            document.getElementById('email').addEventListener('blur', validateEmail);
         });
+
+        // 验证用户名格式
+        function validateUsernameFormat(username) {
+            const usernameRegex = /^[a-zA-Z0-9_]{4,20}$/;
+            return usernameRegex.test(username);
+        }
 
         // 验证用户名
         async function validateUsername() {
@@ -286,16 +288,15 @@
                 return false;
             }
             
-            if (username.length < 3 || username.length > 20) {
-                showError(input, errorDiv, '用户名长度必须在3-20个字符之间');
+            if (!validateUsernameFormat(username)) {
+                showError(input, errorDiv, '用户名只能包含字母、数字和下划线，长度4-20位');
                 return false;
             }
             
-            // 检查用户名是否已存在 - 使用正确的API路径
+            // 检查用户名是否已存在
             try {
                 const response = await fetch(`${API_BASE_URL}/check-username?username=${encodeURIComponent(username)}`);
                 const result = await response.json();
-                console.log('检查用户名响应:', result); // 调试信息
                 
                 if (result.code === 200 && result.data === true) {
                     showError(input, errorDiv, '用户名已存在');
@@ -303,7 +304,7 @@
                 }
             } catch (error) {
                 console.error('检查用户名失败:', error);
-                // 网络错误时不显示错误，避免干扰用户
+                // 网络错误时继续注册流程，由后端最终验证
             }
             
             hideError(input, errorDiv);
@@ -322,7 +323,7 @@
             }
             
             if (password.length < 6 || password.length > 20) {
-                showError(input, errorDiv, '密码长度必须在6-20个字符之间');
+                showError(input, errorDiv, '密码长度必须在6-20位之间');
                 return false;
             }
             
@@ -330,28 +331,31 @@
             return true;
         }
 
-        // 验证确认密码 - 修复后的版本
+        // 验证确认密码
         function validateConfirmPassword() {
             const password = document.getElementById('password').value;
             const confirmPassword = document.getElementById('confirmPassword').value;
             const errorDiv = document.getElementById('confirmPasswordError');
             const input = document.getElementById('confirmPassword');
             
-            console.log('验证确认密码 - 密码:', password, '确认密码:', confirmPassword); // 调试信息
-            
             if (!confirmPassword) {
                 showError(input, errorDiv, '请确认密码');
                 return false;
             }
             
-            // 只有当密码不为空时才检查是否匹配
-            if (password && password !== confirmPassword) {
+            if (password !== confirmPassword) {
                 showError(input, errorDiv, '两次输入的密码不一致');
                 return false;
             }
             
             hideError(input, errorDiv);
             return true;
+        }
+
+        // 验证手机号格式
+        function validatePhoneFormat(phone) {
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            return phoneRegex.test(phone);
         }
 
         // 验证手机号
@@ -365,17 +369,15 @@
                 return false;
             }
             
-            const phoneRegex = /^1[3-9]\d{9}$/;
-            if (!phoneRegex.test(phone)) {
+            if (!validatePhoneFormat(phone)) {
                 showError(input, errorDiv, '手机号格式不正确');
                 return false;
             }
             
-            // 检查手机号是否已存在 - 使用正确的API路径
+            // 检查手机号是否已存在
             try {
                 const response = await fetch(`${API_BASE_URL}/check-phone?phone=${encodeURIComponent(phone)}`);
                 const result = await response.json();
-                console.log('检查手机号响应:', result); // 调试信息
                 
                 if (result.code === 200 && result.data === true) {
                     showError(input, errorDiv, '手机号已被注册');
@@ -383,47 +385,72 @@
                 }
             } catch (error) {
                 console.error('检查手机号失败:', error);
-                // 网络错误时不显示错误，避免干扰用户
+                // 网络错误时继续注册流程，由后端最终验证
             }
             
             hideError(input, errorDiv);
             return true;
         }
 
-        // 显示错误
+        // 验证邮箱
+        async function validateEmail() {
+            const email = document.getElementById('email').value.trim();
+            const errorDiv = document.getElementById('emailError');
+            const input = document.getElementById('email');
+            
+            // 邮箱可选，如果填写了才验证
+            if (email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    showError(input, errorDiv, '邮箱格式不正确');
+                    return false;
+                }
+                
+                // 检查邮箱是否已存在
+                try {
+                    const response = await fetch(`${API_BASE_URL}/check-email?email=${encodeURIComponent(email)}`);
+                    const result = await response.json();
+                    
+                    if (result.code === 200 && result.data === true) {
+                        showError(input, errorDiv, '邮箱已被注册');
+                        return false;
+                    }
+                } catch (error) {
+                    console.error('检查邮箱失败:', error);
+                    // 网络错误时继续注册流程，由后端最终验证
+                }
+            }
+            
+            hideError(input, errorDiv);
+            return true;
+        }
+
+        // 显示错误信息
         function showError(input, errorDiv, message) {
             input.classList.add('error');
             errorDiv.textContent = message;
             errorDiv.style.display = 'block';
         }
 
-        // 隐藏错误
+        // 隐藏错误信息
         function hideError(input, errorDiv) {
             input.classList.remove('error');
             errorDiv.style.display = 'none';
         }
 
-        // 注册处理 - 使用RegisterDTO格式
+        // 处理注册表单提交
         async function handleRegister(event) {
             event.preventDefault();
             
-            console.log('开始注册流程...'); // 调试信息
-            
-            // 验证所有字段
+            // 验证所有必填字段
             const isUsernameValid = await validateUsername();
             const isPasswordValid = validatePassword();
             const isConfirmPasswordValid = validateConfirmPassword();
             const isPhoneValid = await validatePhone();
+            const isEmailValid = await validateEmail();
             
-            console.log('验证结果:', {
-                username: isUsernameValid,
-                password: isPasswordValid,
-                confirmPassword: isConfirmPasswordValid,
-                phone: isPhoneValid
-            }); // 调试信息
-            
-            if (!isUsernameValid || !isPasswordValid || !isConfirmPasswordValid || !isPhoneValid) {
-                showAlert('请检查输入信息', 'error');
+            if (!isUsernameValid || !isPasswordValid || !isConfirmPasswordValid || !isPhoneValid || !isEmailValid) {
+                showAlert('请检查输入信息是否正确', 'error');
                 return;
             }
             
@@ -431,24 +458,26 @@
             const registerText = document.getElementById('registerText');
             const registerLoading = document.getElementById('registerLoading');
             
+            // 显示加载状态
             registerText.textContent = '注册中...';
             registerLoading.style.display = 'inline-block';
             registerBtn.disabled = true;
             
-            // 使用RegisterDTO格式 - 包含confirmPassword字段
+            // 构造注册数据 - 与RegisterDTO结构一致
             const registerData = {
                 username: document.getElementById('username').value.trim(),
                 password: document.getElementById('password').value,
-                confirmPassword: document.getElementById('confirmPassword').value, // 确认密码字段
+                confirmPassword: document.getElementById('confirmPassword').value,
                 phone: document.getElementById('phone').value.trim(),
                 email: document.getElementById('email').value.trim() || null,
                 gender: document.getElementById('gender').value ? parseInt(document.getElementById('gender').value) : null,
-                birthDate: document.getElementById('birthDate').value || null
+                birthDate: document.getElementById('birthDate').value || null,
+                height: document.getElementById('height').value ? parseFloat(document.getElementById('height').value) : null,
+                bio: document.getElementById('bio').value.trim() || null
             };
             
-            console.log('发送注册数据:', registerData); // 调试信息
-            
             try {
+                // 发送注册请求
                 const response = await fetch(`${API_BASE_URL}/register`, {
                     method: 'POST',
                     headers: {
@@ -458,19 +487,18 @@
                 });
                 
                 const result = await response.json();
-                console.log('注册响应:', result); // 调试信息
                 
-                // 根据你的Result类结构判断成功 - 使用code字段
+                // 根据后端Result结构判断注册结果
                 if (response.ok && result.code === 200) {
                     showAlert('注册成功！即将跳转到登录页面...', 'success');
                     
+                    // 2秒后跳转到登录页面
                     setTimeout(() => {
-                        console.log('跳转到登录页面...'); // 调试信息
                         window.location.href = 'login.html';
                     }, 2000);
                 } else {
-                    // 使用后端返回的错误消息 - 注意字段名是msg
-                    const errorMessage = result.msg || result.message || '注册失败，请稍后重试';
+                    // 使用后端返回的错误消息
+                    const errorMessage = result.message || result.msg || '注册失败，请稍后重试';
                     showAlert(errorMessage, 'error');
                     resetRegisterButton();
                 }
@@ -499,6 +527,7 @@
             alertDiv.className = `alert alert-${type}`;
             alertDiv.style.display = 'block';
             
+            // 3秒后自动隐藏
             setTimeout(() => {
                 alertDiv.style.display = 'none';
             }, 3000);

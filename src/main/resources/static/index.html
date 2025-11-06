@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>食律随行 - 健康管理系统</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * {
             margin: 0;
@@ -27,10 +27,10 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
             min-height: 100vh;
             color: var(--dark-color);
             line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
 
         .container {
@@ -635,6 +635,26 @@
             color: #721c24;
             border: 1px solid #f5c6cb;
         }
+
+        /* 加载指示器 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
@@ -728,8 +748,8 @@
                             <i class="fas fa-utensils"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 id="todayCalories">1850</h3>
-                            <p>今日摄入(kcal)</p>
+                            <h3 id="totalCalories">--</h3>
+                            <p>总摄入(kcal)</p>
                         </div>
                     </div>
                     <div class="stat-card">
@@ -737,8 +757,8 @@
                             <i class="fas fa-fire"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 id="todayBurned">420</h3>
-                            <p>今日消耗(kcal)</p>
+                            <h3 id="totalBurned">--</h3>
+                            <p>总消耗(kcal)</p>
                         </div>
                     </div>
                     <div class="stat-card">
@@ -746,7 +766,7 @@
                             <i class="fas fa-weight"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 id="currentWeight">70.2</h3>
+                            <h3 id="currentWeight">--</h3>
                             <p>当前体重(kg)</p>
                         </div>
                     </div>
@@ -755,8 +775,8 @@
                             <i class="fas fa-flag"></i>
                         </div>
                         <div class="stat-info">
-                            <h3 id="goalProgress">65%</h3>
-                            <p>目标进度</p>
+                            <h3 id="activeGoals">--</h3>
+                            <p>进行中目标</p>
                         </div>
                     </div>
                 </div>
@@ -789,61 +809,13 @@
                     <div class="recent-diet">
                         <h3>最近饮食记录</h3>
                         <div id="recentDietList" class="record-list">
-                            <div class="record-item">
-                                <div class="record-header">
-                                    <strong>鸡胸肉</strong>
-                                    <span class="calorie-badge">320 kcal</span>
-                                </div>
-                                <div class="record-details">
-                                    <span>午餐</span>
-                                    <span>12:30</span>
-                                </div>
-                            </div>
-                            <div class="record-item">
-                                <div class="record-header">
-                                    <strong>苹果</strong>
-                                    <span class="calorie-badge">95 kcal</span>
-                                </div>
-                                <div class="record-details">
-                                    <span>加餐</span>
-                                    <span>15:20</span>
-                                </div>
-                            </div>
-                            <div class="record-item">
-                                <div class="record-header">
-                                    <strong>米饭</strong>
-                                    <span class="calorie-badge">280 kcal</span>
-                                </div>
-                                <div class="record-details">
-                                    <span>晚餐</span>
-                                    <span>18:45</span>
-                                </div>
-                            </div>
+                            <!-- 动态生成 -->
                         </div>
                     </div>
                     <div class="recent-exercise">
                         <h3>最近运动记录</h3>
                         <div id="recentExerciseList" class="record-list">
-                            <div class="record-item">
-                                <div class="record-header">
-                                    <strong>慢跑</strong>
-                                    <span class="calorie-badge">180 kcal</span>
-                                </div>
-                                <div class="record-details">
-                                    <span>30 分钟</span>
-                                    <span>07:30</span>
-                                </div>
-                            </div>
-                            <div class="record-item">
-                                <div class="record-header">
-                                    <strong>瑜伽</strong>
-                                    <span class="calorie-badge">135 kcal</span>
-                                </div>
-                                <div class="record-details">
-                                    <span>45 分钟</span>
-                                    <span>19:00</span>
-                                </div>
-                            </div>
+                            <!-- 动态生成 -->
                         </div>
                     </div>
                 </div>
@@ -908,13 +880,6 @@
                     </div>
                 </div>
                 <button class="btn btn-block" id="addFoodBtn">添加食物</button>
-                
-                <div class="food-list" style="margin-top: 1.5rem;">
-                    <h3 style="margin-bottom: 1rem;">今日已记录食物</h3>
-                    <div id="foodItems">
-                        <!-- 动态生成 -->
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -942,13 +907,6 @@
                     </div>
                 </div>
                 <button class="btn btn-block" id="addExerciseBtn">添加运动</button>
-                
-                <div class="exercise-list" style="margin-top: 1.5rem;">
-                    <h3 style="margin-bottom: 1rem;">今日已记录运动</h3>
-                    <div id="exerciseItems">
-                        <!-- 动态生成 -->
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -970,13 +928,6 @@
                     <input type="date" id="weightDate" class="form-control">
                 </div>
                 <button class="btn btn-block" id="saveWeightBtn">保存体重记录</button>
-                
-                <div class="weight-history" style="margin-top: 1.5rem;">
-                    <h3 style="margin-bottom: 1rem;">最近体重记录</h3>
-                    <div id="weightHistory">
-                        <!-- 动态生成 -->
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -1006,667 +957,15 @@
                     <input type="date" id="goalDeadline" class="form-control">
                 </div>
                 <button class="btn btn-block" id="saveGoalBtn">保存目标</button>
-                
-                <div class="goal-list" style="margin-top: 1.5rem;">
-                    <h3 style="margin-bottom: 1rem;">当前目标</h3>
-                    <div id="currentGoals">
-                        <!-- 动态生成 -->
-                    </div>
-                </div>
             </div>
         </div>
     </div>
 
-    <script>
-        
-
-        // 页面加载时执行
-        document.addEventListener('DOMContentLoaded', function() {
-            console.log('食律随行健康管理系统主页已加载');
-            
-            // 检查用户登录状态
-            checkLoginStatus();
-            
-            // 初始化用户下拉菜单
-            initUserDropdown();
-            
-            // 绑定所有按钮的点击事件
-            bindButtons();
-            
-            // 绑定导航链接点击事件
-            bindNavLinks();
-            
-            // 初始化演示数据
-            initDemoData();
-        });
-
-        // 检查用户登录状态
-        function checkLoginStatus() {
-            // 从localStorage获取用户信息
-            const savedUser = localStorage.getItem('currentUser');
-            if (savedUser) {
-                currentUser = JSON.parse(savedUser);
-                isLoggedIn = true;
-                updateUIForLoggedInUser();
-            } else {
-                updateUIForGuest();
-            }
-        }
-
-        // 更新界面为已登录用户
-        function updateUIForLoggedInUser() {
-             const username = localStorage.getItem('username') || currentUser.username || '用户';
-        
-        // 更新用户显示名称
-            document.getElementById('userDisplayName').textContent = username;
-            // 更新用户显示名称
-            document.getElementById('userDisplayName').textContent = currentUser.username;
-            
-            // 更新下拉菜单
-            const loginBtn = document.getElementById('loginBtn');
-            loginBtn.textContent = '退出登录';
-            loginBtn.id = 'logoutBtn';
-            
-            // 移除需要登录的标记
-            document.querySelectorAll('.require-login').forEach(element => {
-                element.classList.remove('require-login');
-            });
-            
-            // 显示用户内容，隐藏访客内容
-            document.getElementById('userContent').style.display = 'block';
-            document.querySelector('.guest-restriction').style.display = 'none';
-            document.querySelector('.guest-features').style.display = 'none';
-            document.querySelector('.login-prompt').style.display = 'none';
-            
-            // 更新提示信息
-            document.querySelector('.demo-notice').innerHTML = 
-                '<i class="fas fa-info-circle"></i> 欢迎回来，' + currentUser.username + '！';
-        }
-
-        // 更新界面为访客
-        function updateUIForGuest() {
-            // 设置用户显示为访客
-            document.getElementById('userDisplayName').textContent = '访客模式';
-            
-            // 更新下拉菜单
-            const logoutBtn = document.getElementById('logoutBtn');
-            if (logoutBtn) {
-                logoutBtn.textContent = '登录/注册';
-                logoutBtn.id = 'loginBtn';
-            }
-            
-            // 隐藏用户内容，显示访客内容
-            document.getElementById('userContent').style.display = 'none';
-            document.querySelector('.guest-restriction').style.display = 'block';
-            document.querySelector('.guest-features').style.display = 'grid';
-            document.querySelector('.login-prompt').style.display = 'block';
-        }
-
-        // 初始化用户下拉菜单
-        function initUserDropdown() {
-            const userDisplayName = document.getElementById('userDisplayName');
-            const dropdownMenu = document.getElementById('userDropdownMenu');
-
-            if (userDisplayName && dropdownMenu) {
-                userDisplayName.addEventListener('click', (e) => {
-                    e.stopPropagation(); // 阻止事件冒泡
-                    dropdownMenu.classList.toggle('show');
-                });
-
-                // 点击其他地方关闭菜单
-                document.addEventListener('click', () => {
-                    dropdownMenu.classList.remove('show');
-                });
-            }
-        }
-
-        // 绑定导航链接点击事件
-        function bindNavLinks() {
-            // 绑定需要登录的导航链接
-            document.querySelectorAll('.nav-link.require-login').forEach(link => {
-                link.addEventListener('click', function(e) {
-                    if (!isLoggedIn) {
-                        e.preventDefault();
-                        showAlert('请先登录以访问此页面！', 'error');
-                        openModal('loginModal');
-                    }
-                });
-            });
-        }
-
-        // 绑定所有按钮的点击事件
-        function bindButtons() {
-            // 绑定登录/退出按钮
-            const loginBtn = document.getElementById('loginBtn');
-            if (loginBtn) {
-                loginBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    if (isLoggedIn) {
-                        // 执行退出登录
-                        logout();
-                    } else {
-                        // 打开登录弹窗
-                        openModal('loginModal');
-                    }
-                });
-            }
-            
-            // 绑定登录提示按钮
-            const promptLoginBtn = document.getElementById('promptLoginBtn');
-            if (promptLoginBtn) {
-                promptLoginBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    openModal('loginModal');
-                });
-            }
-            
-            // 绑定注册链接
-            const registerLink = document.getElementById('registerLink');
-            if (registerLink) {
-                registerLink.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    showAlert('注册功能正在开发中，敬请期待！', 'success');
-                });
-            }
-            
-            // 绑定登录按钮
-            const doLoginBtn = document.getElementById('doLoginBtn');
-            if (doLoginBtn) {
-                doLoginBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    login();
-                });
-            }
-            
-            // 绑定演示数据切换按钮
-            const demoBtn = document.getElementById('demoBtn');
-            if (demoBtn) {
-                demoBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    if (!isLoggedIn) {
-                        showAlert('切换演示数据功能需要先登录！', 'error');
-                        openModal('loginModal');
-                        return;
-                    }
-                    toggleDemoData();
-                });
-            }
-            
-            // 绑定快速操作按钮
-            const dietBtn = document.getElementById('dietBtn');
-            const exerciseBtn = document.getElementById('exerciseBtn');
-            const weightBtn = document.getElementById('weightBtn');
-            const goalBtn = document.getElementById('goalBtn');
-            
-            if (dietBtn) {
-                dietBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    if (!isLoggedIn) {
-                        showAlert('请先登录以使用此功能！', 'error');
-                        openModal('loginModal');
-                        return;
-                    }
-                    openModal('dietModal');
-                });
-            }
-            
-            if (exerciseBtn) {
-                exerciseBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    if (!isLoggedIn) {
-                        showAlert('请先登录以使用此功能！', 'error');
-                        openModal('loginModal');
-                        return;
-                    }
-                    openModal('exerciseModal');
-                });
-            }
-            
-            if (weightBtn) {
-                weightBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    if (!isLoggedIn) {
-                        showAlert('请先登录以使用此功能！', 'error');
-                        openModal('loginModal');
-                        return;
-                    }
-                    openModal('weightModal');
-                });
-            }
-            
-            if (goalBtn) {
-                goalBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    if (!isLoggedIn) {
-                        showAlert('请先登录以使用此功能！', 'error');
-                        openModal('loginModal');
-                        return;
-                    }
-                    openModal('goalModal');
-                });
-            }
-            
-            // 绑定关闭按钮
-            const closeButtons = document.querySelectorAll('.modal-close');
-            closeButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    const modalId = this.getAttribute('data-modal');
-                    closeModal(modalId);
-                });
-            });
-            
-            // 绑定添加食物按钮
-            const addFoodBtn = document.getElementById('addFoodBtn');
-            if (addFoodBtn) {
-                addFoodBtn.addEventListener('click', addFoodItem);
-            }
-            
-            // 绑定添加运动按钮
-            const addExerciseBtn = document.getElementById('addExerciseBtn');
-            if (addExerciseBtn) {
-                addExerciseBtn.addEventListener('click', addExerciseItem);
-            }
-            
-            // 绑定保存体重按钮
-            const saveWeightBtn = document.getElementById('saveWeightBtn');
-            if (saveWeightBtn) {
-                saveWeightBtn.addEventListener('click', saveWeightRecord);
-            }
-            
-            // 绑定保存目标按钮
-            const saveGoalBtn = document.getElementById('saveGoalBtn');
-            if (saveGoalBtn) {
-                saveGoalBtn.addEventListener('click', saveGoal);
-            }
-        }
-
-        // 登录功能
-        function login() {
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-            
-            if (!username || !password) {
-                showAlert('请输入用户名和密码！', 'error');
-                return;
-            }
-            
-            // 模拟登录成功
-            currentUser = {
-                username: username,
-                loginTime: new Date().toISOString()
-            };
-            
-            // 保存到localStorage
-            localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            isLoggedIn = true;
-            
-            // 更新界面
-            updateUIForLoggedInUser();
-            
-            // 关闭登录弹窗
-            closeModal('loginModal');
-            
-            // 清空表单
-            document.getElementById('username').value = '';
-            document.getElementById('password').value = '';
-            
-            showAlert('登录成功！欢迎回来，' + username + '！', 'success');
-        }
-
-        // 退出登录
-        function logout() {
-            // 清除用户信息
-            localStorage.removeItem('currentUser');
-            currentUser = null;
-            isLoggedIn = false;
-            
-            // 更新界面
-            updateUIForGuest();
-            
-            showAlert('已成功退出登录！', 'success');
-        }
-
-        // 切换演示数据
-        function toggleDemoData() {
-            const todayCalories = document.getElementById('todayCalories');
-            const todayBurned = document.getElementById('todayBurned');
-            const currentWeight = document.getElementById('currentWeight');
-            const goalProgress = document.getElementById('goalProgress');
-            
-            // 生成随机数据
-            const newCalories = Math.floor(Math.random() * 500) + 1500;
-            const newBurned = Math.floor(Math.random() * 300) + 300;
-            const newWeight = (Math.random() * 5 + 68).toFixed(1);
-            const newProgress = Math.floor(Math.random() * 40) + 50;
-            
-            // 更新显示
-            if (todayCalories) todayCalories.textContent = newCalories;
-            if (todayBurned) todayBurned.textContent = newBurned;
-            if (currentWeight) currentWeight.textContent = newWeight;
-            if (goalProgress) goalProgress.textContent = `${newProgress}%`;
-            
-            showAlert('演示数据已更新！', 'success');
-        }
-
-        // 打开弹窗
-        function openModal(modalId) {
-            const modal = document.getElementById(modalId);
-            if (modal) {
-                modal.classList.add('active');
-                document.body.style.overflow = 'hidden'; // 防止背景滚动
-            }
-        }
-
-        // 关闭弹窗
-        function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
-            if (modal) {
-                modal.classList.remove('active');
-                document.body.style.overflow = 'auto'; // 恢复背景滚动
-            }
-        }
-
-        // 点击弹窗外部关闭
-        document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('modal-overlay')) {
-                e.target.classList.remove('active');
-                document.body.style.overflow = 'auto';
-            }
-        });
-
-        // 初始化演示数据
-        function initDemoData() {
-            // 初始化饮食数据
-            const foodItems = [
-                { name: '鸡胸肉', calories: 320, mealType: '午餐' },
-                { name: '苹果', calories: 95, mealType: '加餐' },
-                { name: '米饭', calories: 280, mealType: '晚餐' }
-            ];
-            
-            const foodItemsContainer = document.getElementById('foodItems');
-            if (foodItemsContainer) {
-                foodItemsContainer.innerHTML = foodItems.map(item => `
-                    <div class="food-item">
-                        <div class="food-details">
-                            <strong>${item.name}</strong>
-                            <div>${item.mealType}</div>
-                        </div>
-                        <div class="food-calories">${item.calories} kcal</div>
-                        <div class="food-actions">
-                            <button class="btn-icon"><i class="fas fa-edit"></i></button>
-                            <button class="btn-icon"><i class="fas fa-trash"></i></button>
-                        </div>
-                    </div>
-                `).join('');
-            }
-            
-            // 初始化运动数据
-            const exerciseItems = [
-                { name: '慢跑', duration: 30, calories: 180 },
-                { name: '瑜伽', duration: 45, calories: 135 }
-            ];
-            
-            const exerciseItemsContainer = document.getElementById('exerciseItems');
-            if (exerciseItemsContainer) {
-                exerciseItemsContainer.innerHTML = exerciseItems.map(item => `
-                    <div class="exercise-item">
-                        <div class="exercise-details">
-                            <strong>${item.name}</strong>
-                            <div>${item.duration} 分钟</div>
-                        </div>
-                        <div class="exercise-calories">${item.calories} kcal</div>
-                        <div class="exercise-actions">
-                            <button class="btn-icon"><i class="fas fa-edit"></i></button>
-                            <button class="btn-icon"><i class="fas fa-trash"></i></button>
-                        </div>
-                    </div>
-                `).join('');
-            }
-            
-            // 初始化体重记录
-            const weightHistory = [
-                { date: '2023-10-15', weight: 70.5 },
-                { date: '2023-10-10', weight: 70.8 },
-                { date: '2023-10-05', weight: 71.2 }
-            ];
-            
-            const weightHistoryContainer = document.getElementById('weightHistory');
-            if (weightHistoryContainer) {
-                weightHistoryContainer.innerHTML = weightHistory.map(item => `
-                    <div class="record-item">
-                        <div class="record-header">
-                            <strong>${item.weight} kg</strong>
-                        </div>
-                        <div class="record-details">
-                            <span>${item.date}</span>
-                        </div>
-                    </div>
-                `).join('');
-            }
-            
-            // 初始化目标数据
-            const currentGoals = [
-                { type: '体重目标', target: '65 kg', deadline: '2023-12-31', progress: 65 },
-                { type: '运动目标', target: '每周5次运动', deadline: '2023-11-30', progress: 80 }
-            ];
-            
-            const currentGoalsContainer = document.getElementById('currentGoals');
-            if (currentGoalsContainer) {
-                currentGoalsContainer.innerHTML = currentGoals.map(item => `
-                    <div class="record-item">
-                        <div class="record-header">
-                            <strong>${item.type}</strong>
-                            <span class="calorie-badge">${item.progress}%</span>
-                        </div>
-                        <div class="record-details">
-                            <span>目标: ${item.target}</span>
-                            <span>截止: ${item.deadline}</span>
-                        </div>
-                    </div>
-                `).join('');
-            }
-        }
-
-        // 添加食物项目
-        function addFoodItem() {
-            const foodName = document.getElementById('foodName').value;
-            const calories = document.getElementById('calories').value;
-            const mealType = document.getElementById('mealType').value;
-            
-            if (!foodName || !calories) {
-                showAlert('请填写完整的食物信息！', 'error');
-                return;
-            }
-            
-            const foodItemsContainer = document.getElementById('foodItems');
-            if (foodItemsContainer) {
-                const newItem = document.createElement('div');
-                newItem.className = 'food-item';
-                newItem.innerHTML = `
-                    <div class="food-details">
-                        <strong>${foodName}</strong>
-                        <div>${mealType}</div>
-                    </div>
-                    <div class="food-calories">${calories} kcal</div>
-                    <div class="food-actions">
-                        <button class="btn-icon"><i class="fas fa-edit"></i></button>
-                        <button class="btn-icon"><i class="fas fa-trash"></i></button>
-                    </div>
-                `;
-                
-                foodItemsContainer.appendChild(newItem);
-                
-                // 清空表单
-                document.getElementById('foodName').value = '';
-                document.getElementById('calories').value = '';
-                
-                showAlert('食物记录已添加！', 'success');
-            }
-        }
-
-        // 添加运动项目
-        function addExerciseItem() {
-            const exerciseName = document.getElementById('exerciseName').value;
-            const duration = document.getElementById('duration').value;
-            const caloriesBurned = document.getElementById('caloriesBurned').value;
-            
-            if (!exerciseName || !duration || !caloriesBurned) {
-                showAlert('请填写完整的运动信息！', 'error');
-                return;
-            }
-            
-            const exerciseItemsContainer = document.getElementById('exerciseItems');
-            if (exerciseItemsContainer) {
-                const newItem = document.createElement('div');
-                newItem.className = 'exercise-item';
-                newItem.innerHTML = `
-                    <div class="exercise-details">
-                        <strong>${exerciseName}</strong>
-                        <div>${duration} 分钟</div>
-                    </div>
-                    <div class="exercise-calories">${caloriesBurned} kcal</div>
-                    <div class="exercise-actions">
-                        <button class="btn-icon"><i class="fas fa-edit"></i></button>
-                        <button class="btn-icon"><i class="fas fa-trash"></i></button>
-                    </div>
-                `;
-                
-                exerciseItemsContainer.appendChild(newItem);
-                
-                // 清空表单
-                document.getElementById('exerciseName').value = '';
-                document.getElementById('duration').value = '';
-                document.getElementById('caloriesBurned').value = '';
-                
-                showAlert('运动记录已添加！', 'success');
-            }
-        }
-
-        // 保存体重记录
-        function saveWeightRecord() {
-            const weightValue = document.getElementById('weightValue').value;
-            const weightDate = document.getElementById('weightDate').value;
-            
-            if (!weightValue) {
-                showAlert('请输入体重值！', 'error');
-                return;
-            }
-            
-            const weightHistoryContainer = document.getElementById('weightHistory');
-            if (weightHistoryContainer) {
-                const date = weightDate || new Date().toISOString().split('T')[0];
-                
-                const newItem = document.createElement('div');
-                newItem.className = 'record-item';
-                newItem.innerHTML = `
-                    <div class="record-header">
-                        <strong>${weightValue} kg</strong>
-                    </div>
-                    <div class="record-details">
-                        <span>${date}</span>
-                    </div>
-                `;
-                
-                weightHistoryContainer.prepend(newItem);
-                
-                // 清空表单
-                document.getElementById('weightValue').value = '';
-                
-                showAlert('体重记录已保存！', 'success');
-            }
-        }
-
-        // 保存目标
-        function saveGoal() {
-            const goalType = document.getElementById('goalType').value;
-            const goalTarget = document.getElementById('goalTarget').value;
-            const goalDeadline = document.getElementById('goalDeadline').value;
-            
-            if (!goalTarget || !goalDeadline) {
-                showAlert('请填写完整的目标信息！', 'error');
-                return;
-            }
-            
-            const currentGoalsContainer = document.getElementById('currentGoals');
-            if (currentGoalsContainer) {
-                const typeText = {
-                    'weight': '体重目标',
-                    'calorie': '热量目标',
-                    'exercise': '运动目标'
-                }[goalType] || '其他目标';
-                
-                const targetText = goalType === 'weight' ? `${goalTarget} kg` : 
-                                 goalType === 'calorie' ? `${goalTarget} kcal/天` : 
-                                 `${goalTarget}`;
-                
-                const newItem = document.createElement('div');
-                newItem.className = 'record-item';
-                newItem.innerHTML = `
-                    <div class="record-header">
-                        <strong>${typeText}</strong>
-                        <span class="calorie-badge">0%</span>
-                    </div>
-                    <div class="record-details">
-                        <span>目标: ${targetText}</span>
-                        <span>截止: ${goalDeadline}</span>
-                    </div>
-                `;
-                
-                currentGoalsContainer.appendChild(newItem);
-                
-                // 清空表单
-                document.getElementById('goalTarget').value = '';
-                document.getElementById('goalDeadline').value = '';
-                
-                showAlert('目标已保存！', 'success');
-            }
-        }
-
-        // 工具函数：显示提示消息
-        function showAlert(message, type = 'success') {
-            // 创建提示元素
-            const alertDiv = document.createElement('div');
-            alertDiv.className = `alert alert-${type}`;
-            alertDiv.textContent = message;
-            
-            // 设置样式
-            alertDiv.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                padding: 1rem;
-                border-radius: 12px;
-                z-index: 9999;
-                animation: slideIn 0.3s ease;
-                max-width: 300px;
-            `;
-            
-            // 添加到页面
-            document.body.appendChild(alertDiv);
-            
-            // 3秒后自动移除
-            setTimeout(() => {
-                alertDiv.remove();
-            }, 3000);
-        }
-
-        // 添加动画样式
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes slideIn {
-                from {
-                    transform: translateX(100%);
-                    opacity: 0;
-                }
-                to {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-            }
-        `;
-        document.head.appendChild(style);
-
-    // 用户状态管理
+<script>
+    // API基础URL
+    const API_BASE_URL = 'http://localhost:8080/api';
+    
+    // 全局变量
     let currentUser = null;
     let isLoggedIn = false;
 
@@ -1686,13 +985,120 @@
         // 绑定导航链接点击事件
         bindNavLinks();
         
-        // 初始化演示数据
-        initDemoData();
+        // 如果用户已登录，加载数据
+        if (isLoggedIn) {
+            loadDashboardData();
+            
+            // 设置定时刷新数据（每5分钟）
+            setInterval(loadDashboardData, 5 * 60 * 1000);
+        }
     });
 
+    // 统一的用户ID获取函数
+    function getCurrentUserId() {
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser) {
+            const user = JSON.parse(savedUser);
+            return user.id || 1; // 如果用户ID不存在，默认使用1
+        }
+        return 1; // 默认用户ID
+    }
+
+    // API请求工具函数
+    function getHeaders() {
+        const token = localStorage.getItem('token');
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+        return headers;
+    }
+
+    async function handleResponse(response) {
+        if (!response.ok) {
+            const error = await response.text();
+            throw new Error(error || '网络请求失败');
+        }
+        return response.json();
+    }
+
+    // 饮食记录API
+    const dietAPI = {
+        getUserRecords: (userId) => fetch(`${API_BASE_URL}/diet/records/${userId}`, {
+            method: 'GET',
+            headers: getHeaders()
+        }).then(handleResponse),
+        
+        addRecord: (recordData) => fetch(`${API_BASE_URL}/diet/record`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(recordData)
+        }).then(handleResponse)
+    };
+
+    // 运动记录API
+    const exerciseAPI = {
+        getUserRecords: (userId) => fetch(`${API_BASE_URL}/exercise-records/user/${userId}`, {
+            method: 'GET',
+            headers: getHeaders()
+        }).then(handleResponse),
+        
+        addRecord: (recordData) => fetch(`${API_BASE_URL}/exercise-records`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(recordData)
+        }).then(handleResponse)
+    };
+
+    // 体重记录API
+    const weightAPI = {
+        getLatest: (userId) => fetch(`${API_BASE_URL}/weight/latest`, {
+            method: 'GET',
+            headers: {
+                'userId': userId.toString()
+            }
+        }).then(handleResponse),
+        
+        getRecords: (userId) => fetch(`${API_BASE_URL}/weight/records`, {
+            method: 'GET',
+            headers: {
+                'userId': userId.toString()
+            }
+        }).then(handleResponse),
+        
+        addRecord: (recordData) => fetch(`${API_BASE_URL}/weight/record`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'userId': getCurrentUserId().toString()
+            },
+            body: JSON.stringify(recordData)
+        }).then(handleResponse)
+    };
+
+    // 目标管理API
+    const goalsAPI = {
+        getGoalStats: (userId) => fetch(`${API_BASE_URL}/user-goals/stats/${userId}`, {
+            method: 'GET',
+            headers: getHeaders()
+        }).then(handleResponse),
+        
+        addGoal: (goalData) => fetch(`${API_BASE_URL}/user-goals`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(goalData)
+        }).then(handleResponse),
+        
+        getUserGoals: (userId) => fetch(`${API_BASE_URL}/user-goals/user/${userId}`, {
+            method: 'GET',
+            headers: getHeaders()
+        }).then(handleResponse)
+    };
+
     // 检查用户登录状态
-     function checkLoginStatus() {
-        // 从localStorage获取用户信息
+    function checkLoginStatus() {
         const savedUser = localStorage.getItem('currentUser');
         const loginStatus = localStorage.getItem('isLoggedIn');
         
@@ -1707,7 +1113,7 @@
 
     // 更新界面为已登录用户
     function updateUIForLoggedInUser() {
-        const username = localStorage.getItem('username') || currentUser.username || '用户';
+        const username = localStorage.getItem('username') || (currentUser ? currentUser.username : '用户');
         
         // 更新用户显示名称
         document.getElementById('userDisplayName').textContent = username;
@@ -1725,17 +1131,10 @@
         });
         
         // 显示用户内容，隐藏访客内容
-        const userContent = document.getElementById('userContent');
-        if (userContent) userContent.style.display = 'block';
-        
-        const guestRestriction = document.querySelector('.guest-restriction');
-        if (guestRestriction) guestRestriction.style.display = 'none';
-        
-        const guestFeatures = document.querySelector('.guest-features');
-        if (guestFeatures) guestFeatures.style.display = 'none';
-        
-        const loginPrompt = document.querySelector('.login-prompt');
-        if (loginPrompt) loginPrompt.style.display = 'none';
+        document.getElementById('userContent').style.display = 'block';
+        document.querySelector('.guest-restriction').style.display = 'none';
+        document.querySelector('.guest-features').style.display = 'none';
+        document.querySelector('.login-prompt').style.display = 'none';
         
         // 更新提示信息
         const demoNotice = document.querySelector('.demo-notice');
@@ -1744,31 +1143,469 @@
         }
     }
 
-    // // 更新界面为访客
-    // function updateUIForGuest() {
-    //     // 设置用户显示为访客
-    //     document.getElementById('userDisplayName').textContent = '访客模式';
+    // 更新界面为访客
+    function updateUIForGuest() {
+        // 设置用户显示为访客
+        document.getElementById('userDisplayName').textContent = '访客模式';
         
-    //     // 更新下拉菜单
-    //     const logoutBtn = document.getElementById('logoutBtn');
-    //     if (logoutBtn) {
-    //         logoutBtn.textContent = '登录/注册';
-    //         logoutBtn.id = 'loginBtn';
-    //     }
+        // 更新下拉菜单
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.textContent = '登录/注册';
+            logoutBtn.id = 'loginBtn';
+        }
         
-    //     // 隐藏用户内容，显示访客内容
-    //     const userContent = document.getElementById('userContent');
-    //     if (userContent) userContent.style.display = 'none';
+        // 隐藏用户内容，显示访客内容
+        document.getElementById('userContent').style.display = 'none';
+        document.querySelector('.guest-restriction').style.display = 'block';
+        document.querySelector('.guest-features').style.display = 'grid';
+        document.querySelector('.login-prompt').style.display = 'block';
+    }
+
+    // 初始化用户下拉菜单
+    function initUserDropdown() {
+        const userDisplayName = document.getElementById('userDisplayName');
+        const dropdownMenu = document.getElementById('userDropdownMenu');
+
+        if (userDisplayName && dropdownMenu) {
+            userDisplayName.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdownMenu.classList.toggle('show');
+            });
+
+            document.addEventListener('click', () => {
+                dropdownMenu.classList.remove('show');
+            });
+        }
+    }
+
+    // 绑定导航链接点击事件
+    function bindNavLinks() {
+        document.querySelectorAll('.nav-link.require-login').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (!isLoggedIn) {
+                    e.preventDefault();
+                    showAlert('请先登录以访问此页面！', 'error');
+                    openModal('loginModal');
+                }
+            });
+        });
+    }
+
+    // 绑定所有按钮的点击事件
+    function bindButtons() {
+        // 绑定登录/退出按钮
+        const loginBtn = document.getElementById('loginBtn');
+        if (loginBtn) {
+            loginBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (isLoggedIn) {
+                    logout();
+                } else {
+                    openModal('loginModal');
+                }
+            });
+        }
         
-    //     const guestRestriction = document.querySelector('.guest-restriction');
-    //     if (guestRestriction) guestRestriction.style.display = 'block';
+        // 绑定登录提示按钮
+        const promptLoginBtn = document.getElementById('promptLoginBtn');
+        if (promptLoginBtn) {
+            promptLoginBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                openModal('loginModal');
+            });
+        }
         
-    //     const guestFeatures = document.querySelector('.guest-features');
-    //     if (guestFeatures) guestFeatures.style.display = 'grid';
+        // 绑定注册链接
+        const registerLink = document.getElementById('registerLink');
+        if (registerLink) {
+            registerLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                showAlert('注册功能正在开发中，敬请期待！', 'success');
+            });
+        }
         
-    //     const loginPrompt = document.querySelector('.login-prompt');
-    //     if (loginPrompt) loginPrompt.style.display = 'block';
-    // }
+        // 绑定登录按钮
+        const doLoginBtn = document.getElementById('doLoginBtn');
+        if (doLoginBtn) {
+            doLoginBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                login();
+            });
+        }
+        
+        // 绑定演示数据切换按钮
+        const demoBtn = document.getElementById('demoBtn');
+        if (demoBtn) {
+            demoBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!isLoggedIn) {
+                    showAlert('切换演示数据功能需要先登录！', 'error');
+                    openModal('loginModal');
+                    return;
+                }
+                toggleDemoData();
+            });
+        }
+        
+        // 绑定快速操作按钮
+        const dietBtn = document.getElementById('dietBtn');
+        const exerciseBtn = document.getElementById('exerciseBtn');
+        const weightBtn = document.getElementById('weightBtn');
+        const goalBtn = document.getElementById('goalBtn');
+        
+        if (dietBtn) {
+            dietBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!isLoggedIn) {
+                    showAlert('请先登录以使用此功能！', 'error');
+                    openModal('loginModal');
+                    return;
+                }
+                openModal('dietModal');
+            });
+        }
+        
+        if (exerciseBtn) {
+            exerciseBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!isLoggedIn) {
+                    showAlert('请先登录以使用此功能！', 'error');
+                    openModal('loginModal');
+                    return;
+                }
+                openModal('exerciseModal');
+            });
+        }
+        
+        if (weightBtn) {
+            weightBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!isLoggedIn) {
+                    showAlert('请先登录以使用此功能！', 'error');
+                    openModal('loginModal');
+                    return;
+                }
+                openModal('weightModal');
+                // 设置默认日期为今天
+                document.getElementById('weightDate').value = new Date().toISOString().split('T')[0];
+            });
+        }
+        
+        if (goalBtn) {
+            goalBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!isLoggedIn) {
+                    showAlert('请先登录以使用此功能！', 'error');
+                    openModal('loginModal');
+                    return;
+                }
+                openModal('goalModal');
+                // 设置默认截止日期为一周后
+                const nextWeek = new Date();
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                document.getElementById('goalDeadline').value = nextWeek.toISOString().split('T')[0];
+            });
+        }
+        
+        // 绑定关闭按钮
+        const closeButtons = document.querySelectorAll('.modal-close');
+        closeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const modalId = this.getAttribute('data-modal');
+                closeModal(modalId);
+            });
+        });
+        
+        // 绑定添加食物按钮
+        const addFoodBtn = document.getElementById('addFoodBtn');
+        if (addFoodBtn) {
+            addFoodBtn.addEventListener('click', addFoodItem);
+        }
+        
+        // 绑定添加运动按钮
+        const addExerciseBtn = document.getElementById('addExerciseBtn');
+        if (addExerciseBtn) {
+            addExerciseBtn.addEventListener('click', addExerciseItem);
+        }
+        
+        // 绑定保存体重按钮
+        const saveWeightBtn = document.getElementById('saveWeightBtn');
+        if (saveWeightBtn) {
+            saveWeightBtn.addEventListener('click', saveWeightRecord);
+        }
+        
+        // 绑定保存目标按钮
+        const saveGoalBtn = document.getElementById('saveGoalBtn');
+        if (saveGoalBtn) {
+            saveGoalBtn.addEventListener('click', saveGoal);
+        }
+        
+        // 绑定模态框外部点击关闭
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal-overlay')) {
+                e.target.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+    }
+
+    // 加载仪表板数据 - 核心功能
+    async function loadDashboardData() {
+        if (!isLoggedIn) return;
+        
+        try {
+            console.log('开始加载主页实时数据...');
+            const userId = getCurrentUserId();
+            
+            // 使用单独API加载数据
+            await Promise.all([
+                loadTotalCalories(userId),
+                loadTotalBurned(userId),
+                loadCurrentWeight(userId),
+                loadActiveGoals(userId),  // 修改为加载进行中目标数量
+                loadRecentDietRecords(userId),
+                loadRecentExerciseRecords(userId)
+            ]);
+            
+            console.log('主页数据加载完成');
+        } catch (error) {
+            console.error('加载主页数据失败:', error);
+            showAlert('数据加载失败，请检查网络连接', 'error');
+        }
+    }
+
+    // 加载总摄入热量 - 从饮食记录获取
+    async function loadTotalCalories(userId) {
+        try {
+            console.log(`正在获取用户 ${userId} 的所有饮食记录...`);
+            
+            const response = await dietAPI.getUserRecords(userId);
+            console.log('饮食记录API响应:', response);
+            
+            let totalCalories = 0;
+            
+            if (response.code === 200 && Array.isArray(response.data)) {
+                // 计算所有饮食记录的总热量，不再限制为今日
+                totalCalories = response.data.reduce((sum, record) => 
+                    sum + (record.calories || 0), 0
+                );
+                console.log(`找到 ${response.data.length} 条饮食记录，总热量: ${Math.round(totalCalories)} kcal`);
+            } else {
+                console.warn('饮食记录API返回的数据格式不正确:', response);
+            }
+            
+            document.getElementById('totalCalories').textContent = Math.round(totalCalories);
+            console.log('总摄入热量计算结果:', Math.round(totalCalories), 'kcal');
+            return totalCalories;
+        } catch (error) {
+            console.error('获取总摄入热量失败:', error);
+            document.getElementById('totalCalories').textContent = '0';
+            showAlert('获取饮食数据失败', 'error');
+            return 0;
+        }
+    }
+
+    // 加载总运动消耗 - 从运动记录API获取
+    async function loadTotalBurned(userId) {
+        try {
+            console.log(`正在获取用户 ${userId} 的所有运动记录...`);
+            
+            const response = await exerciseAPI.getUserRecords(userId);
+            console.log('运动记录API响应:', response);
+            
+            let totalBurned = 0;
+            
+            if (response.code === 200 && Array.isArray(response.data)) {
+                // 计算所有运动记录的总消耗，不再限制为今日
+                totalBurned = response.data.reduce((sum, exercise) => 
+                    sum + (exercise.caloriesBurned || 0), 0
+                );
+                console.log(`找到 ${response.data.length} 条运动记录，总消耗: ${Math.round(totalBurned)} kcal`);
+            } else {
+                console.warn('运动记录API返回的数据格式不正确:', response);
+            }
+            
+            document.getElementById('totalBurned').textContent = Math.round(totalBurned);
+            console.log('总运动消耗计算结果:', Math.round(totalBurned), 'kcal');
+            return totalBurned;
+        } catch (error) {
+            console.error('获取总运动消耗失败:', error);
+            document.getElementById('totalBurned').textContent = '0';
+            showAlert('获取运动数据失败', 'error');
+            return 0;
+        }
+    }
+
+    // 加载当前体重
+    async function loadCurrentWeight(userId) {
+        try {
+            const response = await weightAPI.getLatest(userId);
+            if (response.code === 200 && response.data) {
+                document.getElementById('currentWeight').textContent = response.data.weight;
+                console.log('当前体重:', response.data.weight, 'kg');
+                return response.data.weight;
+            } else {
+                document.getElementById('currentWeight').textContent = '--';
+                console.log('当前体重: -- (无记录)');
+                return null;
+            }
+        } catch (error) {
+            console.error('获取当前体重失败:', error);
+            document.getElementById('currentWeight').textContent = '--';
+            return null;
+        }
+    }
+
+    // 加载进行中目标数量 - 从目标管理API获取
+    async function loadActiveGoals(userId) {
+        try {
+            console.log(`正在获取用户 ${userId} 的进行中目标数量...`);
+            
+            const statsResponse = await goalsAPI.getGoalStats(userId);
+            console.log('目标统计API响应:', statsResponse);
+            
+            if (statsResponse.code === 200 && statsResponse.data) {
+                const activeGoals = statsResponse.data.active || 0;
+                
+                document.getElementById('activeGoals').textContent = activeGoals;
+                console.log('进行中目标数量:', activeGoals);
+                return activeGoals;
+            } else {
+                document.getElementById('activeGoals').textContent = '0';
+                console.log('进行中目标数量: 0 (无数据)');
+                return 0;
+            }
+        } catch (error) {
+            console.error('获取进行中目标数量失败:', error);
+            document.getElementById('activeGoals').textContent = '--';
+            showAlert('获取目标数据失败', 'error');
+            return 0;
+        }
+    }
+
+    // 加载最近饮食记录
+    async function loadRecentDietRecords(userId) {
+        try {
+            const response = await dietAPI.getUserRecords(userId);
+            if (response.code === 200 && Array.isArray(response.data)) {
+                const recentRecords = response.data
+                    .sort((a, b) => new Date(b.recordDate + ' ' + (b.recordTime || '00:00')) - new Date(a.recordDate + ' ' + (a.recordTime || '00:00')))
+                    .slice(0, 3);
+                renderRecentDietRecords(recentRecords);
+                console.log('加载最近饮食记录:', recentRecords.length, '条');
+            } else {
+                document.getElementById('recentDietList').innerHTML = '<div class="record-item">暂无饮食记录</div>';
+            }
+        } catch (error) {
+            console.error('获取最近饮食记录失败:', error);
+            document.getElementById('recentDietList').innerHTML = '<div class="record-item">加载失败</div>';
+        }
+    }
+
+    // 渲染最近饮食记录
+    function renderRecentDietRecords(records) {
+        const dietList = document.getElementById('recentDietList');
+        
+        if (!records || records.length === 0) {
+            dietList.innerHTML = '<div class="record-item">暂无饮食记录</div>';
+            return;
+        }
+        
+        dietList.innerHTML = records.map(record => `
+            <div class="record-item">
+                <div class="record-header">
+                    <strong>${record.foodName || '未知食物'}</strong>
+                    <span class="calorie-badge">${Math.round(record.calories || 0)} kcal</span>
+                </div>
+                <div class="record-details">
+                    <span>${record.mealType || '未知餐次'}</span>
+                    <span>${record.recordTime ? record.recordTime.slice(0, 5) : '--:--'}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // 加载最近运动记录
+    async function loadRecentExerciseRecords(userId) {
+        try {
+            const response = await exerciseAPI.getUserRecords(userId);
+            if (response.code === 200 && Array.isArray(response.data)) {
+                const recentRecords = response.data
+                    .sort((a, b) => new Date(b.recordDate + ' ' + (b.recordTime || '00:00')) - new Date(a.recordDate + ' ' + (a.recordTime || '00:00')))
+                    .slice(0, 2);
+                renderRecentExerciseRecords(recentRecords);
+                console.log('加载最近运动记录:', recentRecords.length, '条');
+            } else {
+                document.getElementById('recentExerciseList').innerHTML = '<div class="record-item">暂无运动记录</div>';
+            }
+        } catch (error) {
+            console.error('获取最近运动记录失败:', error);
+            document.getElementById('recentExerciseList').innerHTML = '<div class="record-item">加载失败</div>';
+        }
+    }
+
+    // 渲染最近运动记录
+    function renderRecentExerciseRecords(records) {
+        const exerciseList = document.getElementById('recentExerciseList');
+        
+        if (!records || records.length === 0) {
+            exerciseList.innerHTML = '<div class="record-item">暂无运动记录</div>';
+            return;
+        }
+        
+        exerciseList.innerHTML = records.map(record => `
+            <div class="record-item">
+                <div class="record-header">
+                    <strong>${record.exerciseName || '未知运动'}</strong>
+                    <span class="calorie-badge">${Math.round(record.caloriesBurned || 0)} kcal</span>
+                </div>
+                <div class="record-details">
+                    <span>${record.duration || 0} 分钟</span>
+                    <span>${record.recordTime ? record.recordTime.slice(0, 5) : '--:--'}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // 登录功能
+    function login() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        if (!username || !password) {
+            showAlert('请输入用户名和密码！', 'error');
+            return;
+        }
+        
+        // 模拟登录成功 - 使用固定的用户ID 1，与其他页面保持一致
+        currentUser = {
+            id: 1, // 改为与其他页面一致的ID
+            username: username,
+            loginTime: new Date().toISOString()
+        };
+        
+        // 保存到localStorage
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('username', username);
+        isLoggedIn = true;
+        
+        // 更新界面
+        updateUIForLoggedInUser();
+        
+        // 关闭登录弹窗
+        closeModal('loginModal');
+        
+        // 清空表单
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        
+        // 加载数据
+        loadDashboardData();
+        
+        showAlert('登录成功！欢迎回来，' + username + '！', 'success');
+    }
 
     // 退出登录
     function logout() {
@@ -1788,8 +1625,345 @@
         showAlert('已成功退出登录！', 'success');
     }
 
-   
+    // 切换演示数据
+    function toggleDemoData() {
+        const totalCalories = document.getElementById('totalCalories');
+        const totalBurned = document.getElementById('totalBurned');
+        const currentWeight = document.getElementById('currentWeight');
+        const activeGoals = document.getElementById('activeGoals');
+        
+        // 生成随机数据
+        const newCalories = Math.floor(Math.random() * 500) + 1500;
+        const newBurned = Math.floor(Math.random() * 300) + 300;
+        const newWeight = (Math.random() * 5 + 68).toFixed(1);
+        const newActiveGoals = Math.floor(Math.random() * 5) + 1;
+        
+        // 更新显示
+        if (totalCalories) totalCalories.textContent = newCalories;
+        if (totalBurned) totalBurned.textContent = newBurned;
+        if (currentWeight) currentWeight.textContent = newWeight;
+        if (activeGoals) activeGoals.textContent = newActiveGoals;
+        
+        showAlert('演示数据已更新！', 'success');
+    }
 
-    </script>
+    // 打开弹窗
+    function openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+    }
+
+    // 关闭弹窗
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    }
+
+    // 添加食物项目函数
+    async function addFoodItem() {
+        const userId = getCurrentUserId();
+        if (!userId) {
+            showAlert('请先登录后再添加记录', 'error');
+            return;
+        }
+
+        const foodName = document.getElementById('foodName').value;
+        const calories = document.getElementById('calories').value;
+        const mealType = document.getElementById('mealType').value;
+        
+        if (!foodName || !calories) {
+            showAlert('请填写完整的食物信息！', 'error');
+            return;
+        }
+        
+        try {
+            // 显示加载状态
+            const addBtn = document.getElementById('addFoodBtn');
+            addBtn.disabled = true;
+            addBtn.innerHTML = '<span class="loading"></span> 添加中...';
+            
+            const recordData = {
+                userId: userId,
+                foodName: foodName,
+                calories: parseFloat(calories),
+                mealType: mealType,
+                recordDate: new Date().toISOString().split('T')[0],
+                portion: '1份',
+                quantity: 1,
+                protein: 0,
+                carbs: 0,
+                fat: 0
+            };
+            
+            console.log('发送饮食记录数据:', recordData);
+            
+            const response = await dietAPI.addRecord(recordData);
+            
+            if (response.code === 200) {
+                showAlert('食物记录已添加！', 'success');
+                
+                // 清空表单
+                document.getElementById('foodName').value = '';
+                document.getElementById('calories').value = '';
+                
+                // 重新加载主页数据
+                await loadDashboardData();
+                
+                // 关闭弹窗
+                closeModal('dietModal');
+            } else {
+                throw new Error(response.msg || '添加失败');
+            }
+        } catch (error) {
+            console.error('添加食物记录失败:', error);
+            showAlert(`添加失败: ${error.message}`, 'error');
+        } finally {
+            // 恢复按钮状态
+            const addBtn = document.getElementById('addFoodBtn');
+            addBtn.disabled = false;
+            addBtn.textContent = '添加食物';
+        }
+    }
+
+    // 添加运动项目函数
+    async function addExerciseItem() {
+        const userId = getCurrentUserId();
+        if (!userId) {
+            showAlert('请先登录后再添加记录', 'error');
+            return;
+        }
+
+        const exerciseName = document.getElementById('exerciseName').value;
+        const duration = document.getElementById('duration').value;
+        const caloriesBurned = document.getElementById('caloriesBurned').value;
+        
+        if (!exerciseName || !duration || !caloriesBurned) {
+            showAlert('请填写完整的运动信息！', 'error');
+            return;
+        }
+        
+        try {
+            // 显示加载状态
+            const addBtn = document.getElementById('addExerciseBtn');
+            addBtn.disabled = true;
+            addBtn.innerHTML = '<span class="loading"></span> 添加中...';
+            
+            const recordData = {
+                userId: userId,
+                exerciseName: exerciseName,
+                duration: parseInt(duration),
+                caloriesBurned: parseFloat(caloriesBurned),
+                recordDate: new Date().toISOString().split('T')[0],
+                intensity: '中等强度'
+            };
+            
+            console.log('发送运动记录数据:', recordData);
+            
+            const response = await exerciseAPI.addRecord(recordData);
+            
+            if (response.code === 200) {
+                showAlert('运动记录已添加！', 'success');
+                
+                // 清空表单
+                document.getElementById('exerciseName').value = '';
+                document.getElementById('duration').value = '';
+                document.getElementById('caloriesBurned').value = '';
+                
+                // 重新加载主页数据
+                await loadDashboardData();
+                
+                // 关闭弹窗
+                closeModal('exerciseModal');
+            } else {
+                throw new Error(response.msg || '添加失败');
+            }
+        } catch (error) {
+            console.error('添加运动记录失败:', error);
+            showAlert(`添加失败: ${error.message}`, 'error');
+        } finally {
+            // 恢复按钮状态
+            const addBtn = document.getElementById('addExerciseBtn');
+            addBtn.disabled = false;
+            addBtn.textContent = '添加运动';
+        }
+    }
+
+    // 保存体重记录函数
+    async function saveWeightRecord() {
+        const userId = getCurrentUserId();
+        if (!userId) {
+            showAlert('请先登录后再添加记录', 'error');
+            return;
+        }
+
+        const weightValue = document.getElementById('weightValue').value;
+        const weightDate = document.getElementById('weightDate').value;
+        
+        if (!weightValue) {
+            showAlert('请输入体重值！', 'error');
+            return;
+        }
+        
+        try {
+            const recordData = {
+                weight: parseFloat(weightValue),
+                recordDate: weightDate || new Date().toISOString().split('T')[0]
+            };
+            
+            const response = await weightAPI.addRecord(recordData);
+            
+            if (response.code === 200) {
+                showAlert('体重记录已保存！', 'success');
+                
+                // 清空表单
+                document.getElementById('weightValue').value = '';
+                
+                // 重新加载数据
+                loadDashboardData();
+                
+                // 关闭弹窗
+                closeModal('weightModal');
+            } else {
+                throw new Error(response.msg || '保存失败');
+            }
+        } catch (error) {
+            console.error('保存体重记录失败:', error);
+            showAlert('保存失败: ' + error.message, 'error');
+        }
+    }
+
+    // 保存目标函数
+    async function saveGoal() {
+        const userId = getCurrentUserId();
+        if (!userId) {
+            showAlert('请先登录后再添加目标', 'error');
+            return;
+        }
+
+        const goalType = document.getElementById('goalType').value;
+        const goalTarget = document.getElementById('goalTarget').value;
+        const goalDeadline = document.getElementById('goalDeadline').value;
+        
+        if (!goalTarget || !goalDeadline) {
+            showAlert('请填写完整的目标信息！', 'error');
+            return;
+        }
+        
+        try {
+            // 根据目标类型设置标题和描述
+            let goalTitle, description, goalTypeId;
+            
+            switch(goalType) {
+                case 'weight':
+                    goalTitle = '体重目标';
+                    description = `达到 ${goalTarget}kg 的体重目标`;
+                    goalTypeId = 1;
+                    break;
+                case 'calorie':
+                    goalTitle = '热量目标';
+                    description = `每日摄入 ${goalTarget}kcal 的热量目标`;
+                    goalTypeId = 3;
+                    break;
+                case 'exercise':
+                    goalTitle = '运动目标';
+                    description = `每周运动 ${goalTarget} 次的目标`;
+                    goalTypeId = 2;
+                    break;
+                default:
+                    goalTitle = '健康目标';
+                    description = `达成 ${goalTarget} 的目标`;
+                    goalTypeId = 5;
+            }
+            
+            const goalData = {
+                userId: userId,
+                title: goalTitle,
+                goalTypeId: goalTypeId,
+                targetValue: parseFloat(goalTarget),
+                currentValue: 0,
+                startDate: new Date().toISOString().split('T')[0],
+                deadline: goalDeadline,
+                description: description,
+                status: '进行中'
+            };
+            
+            console.log('发送目标数据:', goalData);
+            
+            const response = await goalsAPI.addGoal(goalData);
+            
+            if (response.code === 200) {
+                showAlert('目标已保存！', 'success');
+                
+                // 清空表单
+                document.getElementById('goalTarget').value = '';
+                document.getElementById('goalDeadline').value = '';
+                
+                // 重新加载数据（包括进行中目标数量）
+                await loadDashboardData();
+                
+                // 关闭弹窗
+                closeModal('goalModal');
+            } else {
+                throw new Error(response.msg || '保存失败');
+            }
+        } catch (error) {
+            console.error('保存目标失败:', error);
+            showAlert('保存失败: ' + error.message, 'error');
+        }
+    }
+
+    // 添加手动刷新数据的函数
+    function refreshDashboard() {
+        console.log('手动刷新数据');
+        loadDashboardData();
+    }
+
+   
+    // 工具函数：显示提示消息
+    function showAlert(message, type = 'success') {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type}`;
+        alertDiv.textContent = message;
+        
+        alertDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 12px;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            max-width: 300px;
+        `;
+        
+        document.body.appendChild(alertDiv);
+        
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 3000);
+    }
+
+    // 添加动画样式
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
 </body>
 </html>
